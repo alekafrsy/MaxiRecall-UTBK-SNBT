@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MaxiRecall — UTBK SNBT</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"]
+                    },
+                    colors: {
+                        cream: "var(--bg-cream)",
+                        surface: "var(--bg-surface)",
+                        card: "var(--bg-card)",
+                        borderSoft: "var(--border-soft)",
+                        charcoal: "var(--text-primary)",
+                        muted: "var(--text-muted)",
+                        sageBg: "var(--sage-bg)",
+                        sageBorder: "var(--sage-border)",
+                        sageText: "var(--sage-text)",
+                        dustyBg: "var(--dusty-bg)",
+                        dustyBorder: "var(--dusty-border)",
+                        dustyText: "var(--dusty-text)",
+                        peachBg: "var(--peach-bg)",
+                        peachBorder: "var(--peach-border)",
+                        peachText: "var(--peach-text)",
+                        lavenderBg: "var(--lavender-bg)",
+                        lavenderBorder: "var(--lavender-border)",
+                        lavenderText: "var(--lavender-text)"
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Palet Warna Pastel Lembut — Tema Terang */
+        :root {
+            --bg-cream: #FBF8F3;
+            --bg-surface: #F4EFE6;
+            --bg-card: #FFFFFF;
+            --border-soft: #E6DDD0;
+            --text-primary: #2F3337;
+            --text-muted: #6C7075;
+
+            --sage-bg: #E8F3EC;
+            --sage-border: #C3DFCE;
+            --sage-text: #2E5A42;
+
+            --dusty-bg: #E8F0F6;
+            --dusty-border: #C4D6E5;
+            --dusty-text: #2C4C66;
+
+            --peach-bg: #FCECE6;
+            --peach-border: #F2CFC1;
+            --peach-text: #7A3E2D;
+
+            --lavender-bg: #EFEBF5;
+            --lavender-border: #D5CBE6;
+            --lavender-text: #4B3D6B;
+        }
+
+        /* Palet Warna Pastel Lembut — Tema Gelap */
+        html.dark {
+            --bg-cream: #1D2024;
+            --bg-surface: #252930;
+            --bg-card: #2C313A;
+            --border-soft: #3B424D;
+            --text-primary: #F1F3F5;
+            --text-muted: #AEB5BE;
+
+            --sage-bg: #22382C;
+            --sage-border: #355745;
+            --sage-text: #A8DFBE;
+
+            --dusty-bg: #223240;
+            --dusty-border: #354E63;
+            --dusty-text: #A9CFE8;
+
+            --peach-bg: #3D2823;
+            --peach-border: #5E3D35;
+            --peach-text: #F2BCA8;
+
+            --lavender-bg: #2E293B;
+            --lavender-border: #473E5C;
+            --lavender-text: #CFC2EB;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .smooth-card {
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen antialiased">
+    <!-- Container Utama -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
+
+        <!-- HEADER -->
+        <header class="bg-card border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-sageBg border border-sageBorder text-sageText font-extrabold text-sm">
+                            MR
+                        </span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-charcoal">
+                            MaxiRecall — UTBK SNBT
+                        </h1>
+                    </div>
+                    <p class="text-xs sm:text-sm font-medium text-muted">
+                        Latihan Vocabulary source American Oxford 5000
+                    </p>
+                </div>
+
+                <!-- Kontrol Atas: Timer Belajar & Tema -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Timer Belajar -->
+                    <div class="flex items-center gap-2 bg-surface border border-borderSoft rounded-2xl px-3 py-1.5">
+                        <span class="text-xs font-semibold text-muted">Timer:</span>
+                        <span id="timer-display" class="text-xs sm:text-sm font-extrabold text-charcoal tabular-nums">
+                            00:00:00
+                        </span>
+                        <button id="timer-toggle-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-dustyBg text-dustyText border border-dustyBorder hover:opacity-90">
+                            Start
+                        </button>
+                    </div>
+
+                    <!-- Toggle Tema Terang / Gelap -->
+                    <button id="theme-toggle-btn" type="button" class="px-3 py-2 rounded-2xl text-xs font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder hover:opacity-90">
+                        Tema Gelap
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <nav class="mt-4 pt-4 border-t border-borderSoft flex flex-wrap gap-2">
+                <button id="tab-home-btn" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-dustyBg text-dustyText border border-dustyBorder">
+                    Menu Utama
+                </button>
+                <button id="tab-learned-btn" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft hover:bg-dustyBg">
+                    Kata Dipelajari (<span id="learned-count-badge">0</span>)
+                </button>
+            </nav>
+        </header>
+
+        <!-- VIEW 1: MENU UTAMA -->
+        <section id="view-home" class="space-y-5">
+            <!-- Kartu Ringkasan Streak Tertinggi & Statistik -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-sageBg border border-sageBorder rounded-3xl p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-sageText opacity-80">Best Streak</p>
+                    <p id="stat-best-streak" class="mt-1 text-2xl font-extrabold text-sageText">0</p>
+                </div>
+                <div class="bg-dustyBg border border-dustyBorder rounded-3xl p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-dustyText opacity-80">Kata Dipelajari</p>
+                    <p id="stat-learned-total" class="mt-1 text-2xl font-extrabold text-dustyText">0</p>
+                </div>
+                <div class="bg-lavenderBg border border-lavenderBorder rounded-3xl p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-lavenderText opacity-80">Akurasi Total</p>
+                    <p id="stat-accuracy-total" class="mt-1 text-2xl font-extrabold text-lavenderText">0%</p>
+                </div>
+                <div class="bg-peachBg border border-peachBorder rounded-3xl p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-peachText opacity-80">Perlu Diulang</p>
+                    <p id="stat-wrong-total" class="mt-1 text-2xl font-extrabold text-peachText">0</p>
+                </div>
+            </div>
+
+            <!-- Panel Pengaturan Sesi -->
+            <div class="bg-card border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="space-y-1">
+                    <h2 class="text-base sm:text-lg font-extrabold text-charcoal">
+                        Pengaturan Sesi Active Recall
+                    </h2>
+                    <p class="text-xs sm:text-sm text-muted">
+                        Bank kosakata nyata: <strong id="bank-count-label" class="text-charcoal">0</strong> kata (B2 &amp; C1) dengan kalimat konteks UTBK SNBT.
+                    </p>
+                    <p class="text-xs font-semibold text-dustyText">
+                        Aturan Skor — Benar: +5 (× streak: +5, +10, +15, +20...) | Salah: -3 (min. 0)
+                    </p>
+                </div>
+
+                <!-- Pilihan Level -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted">Filter Level CEFR</label>
+                    <div id="level-selector" class="flex flex-wrap gap-2">
+                        <button type="button" data-level="ALL" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sageBg text-sageText border border-sageBorder">
+                            Semua (B2 &amp; C1)
+                        </button>
+                        <button type="button" data-level="B2" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            Level B2
+                        </button>
+                        <button type="button" data-level="C1" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            Level C1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Jumlah Soal -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted">Jumlah Soal per Sesi</label>
+                    <div id="count-selector" class="flex flex-wrap gap-2">
+                        <button type="button" data-count="15" class="count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-dustyBg text-dustyText border border-dustyBorder">
+                            15 Soal
+                        </button>
+                        <button type="button" data-count="25" class="count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            25 Soal
+                        </button>
+                        <button type="button" data-count="50" class="count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            50 Soal
+                        </button>
+                        <button type="button" data-count="100" class="count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            100 Soal
+                        </button>
+                        <button type="button" data-count="ALL" class="count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                            Semua Kata
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Mulai -->
+                <div class="pt-2 flex flex-wrap gap-3">
+                    <button id="start-quiz-btn" type="button" class="flex-1 sm:flex-none px-7 py-3.5 rounded-2xl text-sm font-extrabold bg-sageBg text-sageText border border-sageBorder hover:opacity-95 shadow-sm">
+                        Mulai Latihan Sekarang
+                    </button>
+                    <button id="start-wrong-btn" type="button" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl text-sm font-bold bg-peachBg text-peachText border border-peachBorder hover:opacity-95">
+                        Ulangi Kata yang Salah
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: KUIS ACTIVE RECALL -->
+        <section id="view-quiz" class="hidden space-y-4">
+            <div class="bg-card border border-borderSoft rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+                <!-- Bar Atas Kuis -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="quiz-back-menu-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-surface text-charcoal border border-borderSoft hover:bg-dustyBg">
+                            ← Menu
+                        </button>
+                        <span id="quiz-progress-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-dustyBg text-dustyText border border-dustyBorder">
+                            Soal 1/15
+                        </span>
+                        <span id="quiz-score-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sageBg text-sageText border border-sageBorder">
+                            Skor: 0
+                        </span>
+                        <span id="quiz-streak-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-cream text-charcoal border border-borderSoft">
+                            Streak: 0
+                        </span>
+                        <span id="quiz-next-point-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-lavenderBg text-lavenderText border border-lavenderBorder">
+                            Poin Berikutnya: +5
+                        </span>
+                    </div>
+
+                    <span id="quiz-index-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sageBg text-sageText border border-sageBorder">
+                        #1
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-surface rounded-full overflow-hidden border border-borderSoft">
+                    <div id="quiz-progress-bar" class="h-full bg-sageBorder transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <!-- Kartu Kata Target -->
+                <div class="bg-surface border border-borderSoft rounded-3xl p-5 sm:p-6 text-center space-y-3">
+                    <div class="flex items-center justify-center gap-2">
+                        <span id="quiz-level-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder">
+                            B2
+                        </span>
+                        <span id="quiz-pos-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-dustyBg text-dustyText border border-dustyBorder">
+                            v.
+                        </span>
+                    </div>
+                    <h2 id="quiz-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-charcoal">
+                        word
+                    </h2>
+                    <p id="quiz-example" class="text-xs sm:text-sm italic text-muted max-w-xl mx-auto leading-relaxed">
+                        Example sentence appears here.
+                    </p>
+                </div>
+
+                <!-- 2 Pilihan Jawaban (A & B) -->
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Opsi dibuat dinamis dengan DOM aman -->
+                </div>
+
+                <!-- Area Feedback & Penjelasan -->
+                <div id="feedback-box" class="hidden space-y-3 pt-2">
+                    <div id="feedback-status" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-sageBg border border-sageBorder rounded-2xl p-4 space-y-1">
+                            <p class="text-xs font-extrabold text-sageText">(Benar)</p>
+                            <p id="feedback-benar-text" class="text-xs sm:text-sm text-charcoal leading-relaxed"></p>
+                        </div>
+                        <div class="bg-peachBg border border-peachBorder rounded-2xl p-4 space-y-1">
+                            <p class="text-xs font-extrabold text-peachText">(Salah)</p>
+                            <p id="feedback-salah-text" class="text-xs sm:text-sm text-charcoal leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button id="next-question-btn" type="button" class="px-6 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-dustyBg text-dustyText border border-dustyBorder hover:opacity-90">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: HASIL AKHIR -->
+        <section id="view-result" class="hidden space-y-5">
+            <div class="bg-card border border-borderSoft rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-5">
+                <span class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold bg-sageBg text-sageText border border-sageBorder">
+                    Sesi Selesai!
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal">
+                    Hasil Latihan MaxiRecall
+                </h2>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+                    <div class="bg-sageBg border border-sageBorder rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-sageText opacity-80">Skor Akhir</p>
+                        <p id="res-score" class="text-2xl font-extrabold text-sageText mt-1">0</p>
+                    </div>
+                    <div class="bg-dustyBg border border-dustyBorder rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-dustyText opacity-80">Akurasi</p>
+                        <p id="res-accuracy" class="text-2xl font-extrabold text-dustyText mt-1">0%</p>
+                    </div>
+                    <div class="bg-lavenderBg border border-lavenderBorder rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-lavenderText opacity-80">Benar / Salah</p>
+                        <p id="res-bs" class="text-2xl font-extrabold text-lavenderText mt-1">0 / 0</p>
+                    </div>
+                    <div class="bg-peachBg border border-peachBorder rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase text-peachText opacity-80">Best Streak</p>
+                        <p id="res-best-streak" class="text-2xl font-extrabold text-peachText mt-1">0</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="res-replay-btn" type="button" class="px-6 py-3 rounded-2xl text-sm font-extrabold bg-sageBg text-sageText border border-sageBorder hover:opacity-90">
+                        Main Ulang Sesi
+                    </button>
+                    <button id="res-retry-wrong-btn" type="button" class="px-6 py-3 rounded-2xl text-sm font-bold bg-peachBg text-peachText border border-peachBorder hover:opacity-90">
+                        Ulangi Kata Salah
+                    </button>
+                    <button id="res-home-btn" type="button" class="px-6 py-3 rounded-2xl text-sm font-bold bg-surface text-charcoal border border-borderSoft hover:bg-dustyBg">
+                        Kembali ke Menu
+                    </button>
+                </div>
+
+                <div id="res-wrong-wrapper" class="hidden text-left pt-4 border-t border-borderSoft space-y-3">
+                    <h3 class="text-sm font-extrabold text-charcoal">Daftar Kata yang Masih Salah pada Sesi Ini:</h3>
+                    <div id="res-wrong-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: KATA DIPELAJARI -->
+        <section id="view-learned" class="hidden space-y-4">
+            <div class="bg-card border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-charcoal">Riwayat Kata Dipelajari</h2>
+                        <p class="text-xs text-muted">Tersimpan otomatis di browser ini menggunakan localStorage.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="learned-practice-all-btn" type="button" class="px-4 py-2 rounded-2xl text-xs font-bold bg-dustyBg text-dustyText border border-dustyBorder">
+                            Latih Ulang Semua
+                        </button>
+                        <button id="learned-practice-wrong-btn" type="button" class="px-4 py-2 rounded-2xl text-xs font-bold bg-peachBg text-peachText border border-peachBorder">
+                            Latih Ulang yang Salah
+                        </button>
+                        <button id="learned-reset-btn" type="button" class="px-4 py-2 rounded-2xl text-xs font-bold bg-surface text-charcoal border border-borderSoft hover:bg-peachBg">
+                            Reset Riwayat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Kata Dipelajari -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-filter="ALL" class="learned-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sageBg text-sageText border border-sageBorder">
+                        Semua
+                    </button>
+                    <button type="button" data-filter="CORRECT" class="learned-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                        Terakhir Benar
+                    </button>
+                    <button type="button" data-filter="WRONG" class="learned-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                        Perlu Diulang (Salah)
+                    </button>
+                </div>
+
+                <div id="learned-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- BAGIAN BACAAN ENGLISH (SOSHUM & SAINTEK) -->
+        <section id="reading-section" class="bg-card border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="space-y-0.5">
+                    <h2 class="text-base sm:text-lg font-extrabold text-charcoal">
+                        Bacaan English — Latihan Literasi UTBK SNBT
+                    </h2>
+                    <p class="text-xs text-muted">
+                        24 artikel pilihan (12 Soshum &amp; 12 Saintek). Klik artikel untuk membaca teks lengkap, mengatur ukuran huruf, dan menandai selesai baca.
+                    </p>
+                </div>
+
+                <!-- Tab Soshum & Saintek -->
+                <div class="flex items-center gap-2">
+                    <button id="reading-tab-soshum" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder">
+                        Soshum (12)
+                    </button>
+                    <button id="reading-tab-saintek" type="button" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft">
+                        Saintek (12)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Jangka Waktu Berita -->
+            <div id="reading-time-filters" class="flex flex-wrap items-center gap-2">
+                <button type="button" data-time="ALL" class="reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-dustyBg text-dustyText border border-dustyBorder">
+                    Semua Waktu
+                </button>
+                <button type="button" data-time="1m" class="reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                    1 bulan lalu
+                </button>
+                <button type="button" data-time="3m" class="reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                    3 bulan lalu
+                </button>
+                <button type="button" data-time="6m" class="reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                    6 bulan lalu
+                </button>
+                <span id="reading-progress-summary" class="ml-auto text-xs font-bold text-sageText bg-sageBg border border-sageBorder px-3 py-1 rounded-full">
+                    0/24 Dibaca
+                </span>
+            </div>
+
+            <!-- Toast Notifikasi Selesai Baca -->
+            <div id="reading-toast" class="hidden px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-sageBg text-sageText border border-sageBorder">
+                ✓ Artikel ditandai selesai dibaca dan tersimpan!
+            </div>
+
+            <!-- Daftar Kartu Artikel -->
+            <div id="reading-content" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Diisi dinamis dengan daftar kartu artikel -->
+            </div>
+
+            <!-- Tampilan Reader Full-Text (Tersembunyi sampai kartu diklik) -->
+            <div id="reading-reader" class="hidden bg-surface border border-borderSoft rounded-3xl p-4 sm:p-6 space-y-5">
+                <!-- Bar Kontrol Paling Atas: Pojok Kiri untuk A- / A+, Pojok Kanan Kembali -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-borderSoft">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-muted uppercase tracking-wider mr-1">Ukuran Teks:</span>
+                        <button id="reader-font-dec" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-card text-charcoal border border-borderSoft hover:bg-dustyBg" aria-label="Perkecil ukuran teks">
+                            A-
+                        </button>
+                        <span id="reader-font-indicator" class="text-xs font-extrabold text-dustyText bg-dustyBg border border-dustyBorder px-2.5 py-1 rounded-xl tabular-nums">
+                            15px
+                        </span>
+                        <button id="reader-font-inc" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-card text-charcoal border border-borderSoft hover:bg-dustyBg" aria-label="Perbesar ukuran teks">
+                            A+
+                        </button>
+                    </div>
+
+                    <button id="reader-back-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-card text-charcoal border border-borderSoft hover:bg-dustyBg">
+                        ← Kembali ke Daftar
+                    </button>
+                </div>
+
+                <!-- Header Artikel -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="reader-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-dustyBg text-dustyText border border-dustyBorder"></span>
+                        <span id="reader-time" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder"></span>
+                        <span id="reader-readtime" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-card text-muted border border-borderSoft"></span>
+                    </div>
+                    <h3 id="reader-title" class="text-lg sm:text-xl font-extrabold text-charcoal leading-snug"></h3>
+                </div>
+
+                <!-- Isi Teks Lengkap -->
+                <div id="reader-body" class="space-y-4 text-charcoal/95 leading-relaxed bg-card border border-borderSoft rounded-2xl p-4 sm:p-6">
+                    <!-- Paragraf dimasukkan dinamis dengan font-size sesuai kontrol A- / A+ -->
+                </div>
+
+                <!-- Kotak Sumber Kredibel (Tepat di bawah teks dan di atas tombol Selesai baca) -->
+                <div id="reader-source-box" class="bg-dustyBg border border-dustyBorder rounded-2xl p-4 space-y-2">
+                    <p class="text-xs font-extrabold text-dustyText uppercase tracking-wider">Sumber Kredibel</p>
+                    <p id="reader-source-text" class="text-xs sm:text-sm font-bold text-charcoal"></p>
+                    <div class="pt-0.5">
+                        <a id="reader-source-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-card text-dustyText border border-dustyBorder hover:opacity-90 underline">
+                            Buka Web Berita Asli →
+                        </a>
+                    </div>
+                    <p class="text-[11px] text-muted">
+                        Teks bacaan panjang ini disusun untuk simulasi ketahanan literasi akademik UTBK SNBT berdasarkan topik dan publikasi kredibel.
+                    </p>
+                </div>
+
+                <!-- Tombol Selesai Baca di Paling Bawah -->
+                <div class="flex justify-center pt-1">
+                    <button id="reader-finish-btn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl text-sm font-extrabold bg-sageBg text-sageText border border-sageBorder hover:opacity-95 shadow-sm">
+                        Selesai baca
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-4 space-y-1">
+            <p class="text-sm font-extrabold text-charcoal tracking-wide">
+                Practice Makes Perfect
+            </p>
+            <p class="text-[11px] text-muted">
+                MaxiRecall — UTBK SNBT
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal Konfirmasi Reset Riwayat (tanpa alert/confirm bawaan browser) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div class="bg-card border border-borderSoft rounded-3xl p-6 max-w-sm w-full shadow-lg space-y-4">
+            <h3 class="text-base font-extrabold text-charcoal">Reset Riwayat Belajar?</h3>
+            <p class="text-xs sm:text-sm text-muted">
+                Semua data kata yang sudah dipelajari dan catatan salah akan dihapus dari browser ini. Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-2xl text-xs font-bold bg-surface text-charcoal border border-borderSoft">
+                    Batal
+                </button>
+                <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-2xl text-xs font-extrabold bg-peachBg text-peachText border border-peachBorder">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const STORAGE_KEYS = {
+                THEME: "maxirecall_theme_v1",
+                HISTORY: "maxirecall_history_v1",
+                BEST_STREAK: "maxirecall_best_streak_v1",
+                TIMER_SECONDS: "maxirecall_timer_seconds_v1",
+                READ_ARTICLES: "maxirecall_read_articles_v1",
+                READER_FONT_SIZE: "maxirecall_reader_font_size_v1"
+            };
+
+            const state = {
+                selectedLevel: "ALL",
+                selectedCount: "15",
+                queue: [],
+                currentIndex: 0,
+                score: 0,
+                streak: 0,
+                benarCount: 0,
+                salahCount: 0,
+                answered: false,
+                sessionWrong: [],
+                learnedFilter: "ALL",
+                readingTab: "soshum",
+                readingTimeFilter: "ALL",
+                activeArticle: null,
+                readerFontSize: 15,
+                timerSeconds: 0,
+                timerRunning: false,
+                timerIntervalId: null
+            };
+
+            // =========================================================================
+            // 2. BANK KOSAKATA AMERICAN OXFORD 5000 (B2 & C1)
+            // =========================================================================
+            const VOCAB_BANK = [
+                {
+                    id: "ox_1", indexNum: 1, word: "absence", pos: "n.", level: "C1",
+                    correctMeaningID: "ketidakhadiran; ketiadaan sesuatu yang diharapkan",
+                    wrongMeaningID: "kehadiran penuh; ketersediaan berlimpah",
+                    exampleEN: "The prolonged absence of reliable rainfall severely affected local crop yields.",
+                    explainBenar: "Kata benda 'absence' berarti ketidakhadiran atau ketiadaan suatu hal.",
+                    explainSalah: "Opsi tersebut justru menyatakan keberadaan atau ketersediaan yang berlawanan dengan 'absence'."
+                },
+                {
+                    id: "ox_2", indexNum: 2, word: "abolish", pos: "v.", level: "C1",
+                    correctMeaningID: "menghapuskan secara resmi (hukum, sistem, atau praktik)",
+                    wrongMeaningID: "mengesahkan atau memperketat aturan secara permanen",
+                    exampleEN: "Reformers campaigned for decades to abolish child labor in industrial workshops.",
+                    explainBenar: "Kata kerja 'abolish' bermakna menghapuskan atau mengakhiri suatu sistem/aturan secara resmi.",
+                    explainSalah: "Mengesahkan atau memperketat aturan bertolak belakang dengan tindakan menghapuskan."
+                },
+                {
+                    id: "ox_3", indexNum: 3, word: "absorb", pos: "v.", level: "B2",
+                    correctMeaningID: "menyerap (cairan, energi, atau informasi) secara bertahap",
+                    wrongMeaningID: "memantulkan atau memancarkan keluar sepenuhnya",
+                    exampleEN: "Urban wetlands absorb excess stormwater and reduce downstream flood peaks.",
+                    explainBenar: "'Absorb' berarti menyerap zat, energi, atau gagasan ke dalam sesuatu.",
+                    explainSalah: "Memantulkan atau memancarkan keluar merupakan kebalikan dari menyerap."
+                },
+                {
+                    id: "ox_4", indexNum: 4, word: "abstract", pos: "adj.", level: "B2",
+                    correctMeaningID: "bersifat abstrak; konseptual dan tidak berwujud fisik",
+                    wrongMeaningID: "bersifat konkret; dapat disentuh dan diamati langsung",
+                    exampleEN: "Economists often rely on abstract models to test how policies interact.",
+                    explainBenar: "Kata sifat 'abstract' merujuk pada gagasan atau konsep teoretis yang tidak berwujud benda fisik.",
+                    explainSalah: "Konkret dan berwujud fisik adalah lawan makna dari abstrak."
+                },
+                {
+                    id: "ox_5", indexNum: 5, word: "accelerate", pos: "v.", level: "C1",
+                    correctMeaningID: "mempercepat laju atau proses terjadinya sesuatu",
+                    wrongMeaningID: "memperlambat atau menghentikan laju perkembangan",
+                    exampleEN: "Digital payment adoption has helped accelerate small-business transactions.",
+                    explainBenar: "'Accelerate' berarti mempercepat kecepatan atau laju suatu proses.",
+                    explainSalah: "Memperlambat atau menghentikan adalah makna yang berlawanan dengan mempercepat."
+                },
+                {
+                    id: "ox_6", indexNum: 6, word: "accessible", pos: "adj.", level: "C1",
+                    correctMeaningID: "mudah diakses, dijangkau, atau dipahami oleh banyak orang",
+                    wrongMeaningID: "tertutup rapat dan sulit dijangkau sama sekali",
+                    exampleEN: "Public transit must remain accessible to commuters with mobility impairments.",
+                    explainBenar: "'Accessible' berarti dapat diakses atau mudah dipahami/dijangkau.",
+                    explainSalah: "Sulit dijangkau atau tertutup bertentangan dengan makna 'accessible'."
+                },
+                {
+                    id: "ox_7", indexNum: 7, word: "accommodate", pos: "v.", level: "B2",
+                    correctMeaningID: "menyesuaikan diri, menampung, atau memenuhi kebutuhan",
+                    wrongMeaningID: "mengabaikan kebutuhan atau menolak memberi ruang",
+                    exampleEN: "New building codes accommodate larger solar panels on residential roofs.",
+                    explainBenar: "'Accommodate' dapat berarti menyediakan ruang/penampungan atau menyesuaikan dengan kebutuhan.",
+                    explainSalah: "Mengabaikan atau menolak memberi ruang berlawanan dengan 'accommodate'."
+                },
+                {
+                    id: "ox_8", indexNum: 8, word: "accomplish", pos: "v.", level: "B2",
+                    correctMeaningID: "berhasil menyelesaikan atau mencapai tujuan yang ditetapkan",
+                    wrongMeaningID: "menelantarkan tugas hingga gagal diselesaikan",
+                    exampleEN: "The research team accomplished its fieldwork ahead of the monsoon season.",
+                    explainBenar: "'Accomplish' berarti berhasil menuntaskan atau mewujudkan target.",
+                    explainSalah: "Menelantarkan tugas hingga gagal bertolak belakang dengan 'accomplish'."
+                },
+                {
+                    id: "ox_9", indexNum: 9, word: "accountable", pos: "adj.", level: "C1",
+                    correctMeaningID: "bertanggung jawab dan wajib memberi penjelasan atas tindakan",
+                    wrongMeaningID: "bebas dari pertanggungjawaban atas keputusan yang diambil",
+                    exampleEN: "Public institutions must remain accountable to citizens for budget spending.",
+                    explainBenar: "'Accountable' berarti dapat dimintai pertanggungjawaban atas keputusan atau hasil kerja.",
+                    explainSalah: "Bebas dari pertanggungjawaban tidak sesuai dengan arti 'accountable'."
+                },
+                {
+                    id: "ox_10", indexNum: 10, word: "accumulate", pos: "v.", level: "C1",
+                    correctMeaningID: "menumpuk atau bertambah sedikit demi sedikit seiring waktu",
+                    wrongMeaningID: "menyusut habis atau menghilang seketika",
+                    exampleEN: "Microplastics can accumulate in marine sediments and food webs.",
+                    explainBenar: "'Accumulate' berarti berakumulasi atau menumpuk secara bertahap.",
+                    explainSalah: "Menyusut habis atau menghilang seketika berlawanan dengan menumpuk."
+                },
+                {
+                    id: "ox_11", indexNum: 11, word: "accurate", pos: "adj.", level: "B2",
+                    correctMeaningID: "akurat; tepat dan sesuai dengan fakta atau pengukuran",
+                    wrongMeaningID: "keliru besar dan menyimpang dari data sebenarnya",
+                    exampleEN: "Accurate census data helps governments allocate healthcare resources fairly.",
+                    explainBenar: "'Accurate' berarti tepat, cermat, dan sesuai fakta.",
+                    explainSalah: "Keliru dan menyimpang dari fakta merupakan kebalikan dari akurat."
+                },
+                {
+                    id: "ox_12", indexNum: 12, word: "acquire", pos: "v.", level: "B2",
+                    correctMeaningID: "memperoleh atau mendapatkan (keterampilan, aset, atau informasi)",
+                    wrongMeaningID: "melepaskan atau kehilangan kepemilikan secara permanen",
+                    exampleEN: "Students acquire stronger reading fluency when they engage with varied texts.",
+                    explainBenar: "'Acquire' berarti memperoleh atau menguasai sesuatu melalui usaha/proses.",
+                    explainSalah: "Melepaskan atau kehilangan adalah lawan makna dari memperoleh."
+                },
+                {
+                    id: "ox_13", indexNum: 13, word: "adequate", pos: "adj.", level: "B2",
+                    correctMeaningID: "memadai; cukup untuk memenuhi kebutuhan atau standar",
+                    wrongMeaningID: "sangat kurang dan tidak mencukupi kebutuhan dasar",
+                    exampleEN: "Adequate sleep supports memory consolidation during intensive exam preparation.",
+                    explainBenar: "'Adequate' berarti cukup atau memadai untuk keperluan tertentu.",
+                    explainSalah: "Sangat kurang dan tidak mencukupi bertentangan dengan 'adequate'."
+                },
+                {
+                    id: "ox_14", indexNum: 14, word: "adhere", pos: "v.", level: "C1",
+                    correctMeaningID: "mematuhi atau berpegang teguh pada aturan, prinsip, atau standar",
+                    wrongMeaningID: "melanggar aturan atau mengabaikan kesepakatan secara terbuka",
+                    exampleEN: "Laboratories must adhere to strict safety protocols when handling samples.",
+                    explainBenar: "'Adhere' (sering diikuti 'to') berarti mematuhi aturan atau berpegang pada prinsip.",
+                    explainSalah: "Melanggar atau mengabaikan aturan berlawanan dengan 'adhere'."
+                },
+                {
+                    id: "ox_15", indexNum: 15, word: "adjacent", pos: "adj.", level: "C1",
+                    correctMeaningID: "berdampingan atau bersebelahan langsung secara letak",
+                    wrongMeaningID: "terpisah sangat jauh di wilayah yang berbeda",
+                    exampleEN: "A community garden was built on a vacant lot adjacent to the school.",
+                    explainBenar: "'Adjacent' berarti bersebelahan atau berdampingan langsung.",
+                    explainSalah: "Terpisah sangat jauh bertentangan dengan makna berdampingan."
+                },
+                {
+                    id: "ox_16", indexNum: 16, word: "adjust", pos: "v.", level: "B2",
+                    correctMeaningID: "menyesuaikan atau mengatur agar lebih tepat dengan kondisi",
+                    wrongMeaningID: "membiarkan kaku tanpa perubahan sama sekali",
+                    exampleEN: "Central banks may adjust interest rates in response to inflation trends.",
+                    explainBenar: "'Adjust' berarti menyesuaikan atau menyetel agar sesuai.",
+                    explainSalah: "Membiarkan kaku tanpa perubahan bukan arti dari 'adjust'."
+                },
+                {
+                    id: "ox_17", indexNum: 17, word: "adverse", pos: "adj.", level: "C1",
+                    correctMeaningID: "merugikan, buruk, atau tidak menguntungkan bagi kondisi/hasil",
+                    wrongMeaningID: "sangat mendukung dan memberi keuntungan besar",
+                    exampleEN: "Adverse weather conditions delayed coastal ferry schedules for three days.",
+                    explainBenar: "'Adverse' berarti berlawanan arah/tidak menguntungkan atau merugikan.",
+                    explainSalah: "Sangat mendukung dan menguntungkan adalah lawan makna dari 'adverse'."
+                },
+                {
+                    id: "ox_18", indexNum: 18, word: "advocate", pos: "v.", level: "C1",
+                    correctMeaningID: "mendukung atau menyokong secara terbuka suatu gagasan/kebijakan",
+                    wrongMeaningID: "menentang keras atau melarang suatu usulan secara terbuka",
+                    exampleEN: "Urban researchers advocate safer cycling lanes to cut short-trip emissions.",
+                    explainBenar: "'Advocate' sebagai kata kerja berarti menyokong atau memperjuangkan suatu gagasan.",
+                    explainSalah: "Menentang atau melarang bertolak belakang dengan mendukung suatu gagasan."
+                },
+                {
+                    id: "ox_19", indexNum: 19, word: "aesthetic", pos: "adj.", level: "C1",
+                    correctMeaningID: "berkaitan dengan keindahan dan prinsip estetika visual/seni",
+                    wrongMeaningID: "semata-mata diukur dari kapasitas mesin dan daya listrik",
+                    exampleEN: "The museum renovation balanced structural safety with aesthetic harmony.",
+                    explainBenar: "'Aesthetic' berhubungan dengan keindahan, rasa seni, atau estetika.",
+                    explainSalah: "Kapasitas mesin dan daya listrik tidak berkaitan dengan aspek estetika."
+                },
+                {
+                    id: "ox_20", indexNum: 20, word: "allocate", pos: "v.", level: "C1",
+                    correctMeaningID: "mengalokasikan atau menetapkan bagian dana/sumber daya untuk tujuan tertentu",
+                    wrongMeaningID: "menghamburkan seluruh anggaran tanpa pos peruntukan",
+                    exampleEN: "The municipality plans to allocate more funds to public library collections.",
+                    explainBenar: "'Allocate' berarti mengalokasikan atau membagi sumber daya untuk tujuan khusus.",
+                    explainSalah: "Menghamburkan tanpa pos peruntukan bertentangan dengan pengalokasian."
+                },
+                {
+                    id: "ox_21", indexNum: 21, word: "alternative", pos: "n.", level: "B2",
+                    correctMeaningID: "pilihan atau alternatif lain di luar opsi yang ada",
+                    wrongMeaningID: "satu-satunya jalan keluar tanpa opsi pengganti",
+                    exampleEN: "Plant-based packaging is being tested as an alternative to single-use plastics.",
+                    explainBenar: "'Alternative' sebagai kata benda berarti pilihan atau opsi pengganti.",
+                    explainSalah: "Satu-satunya jalan tanpa pengganti bukan makna dari 'alternative'."
+                },
+                {
+                    id: "ox_22", indexNum: 22, word: "ambiguous", pos: "adj.", level: "C1",
+                    correctMeaningID: "ambigu; bermakna ganda atau kurang jelas maksudnya",
+                    wrongMeaningID: "tegas satu arti dan tidak menimbulkan keraguan tafsir",
+                    exampleEN: "Ambiguous wording in the contract led to disputes between both parties.",
+                    explainBenar: "'Ambiguous' berarti bermakna ganda atau tidak jelas/kabur.",
+                    explainSalah: "Tegas satu arti tanpa keraguan tafsir adalah kebalikan dari ambigu."
+                },
+                {
+                    id: "ox_23", indexNum: 23, word: "amend", pos: "v.", level: "C1",
+                    correctMeaningID: "mengubah atau memperbaiki secara resmi (teks, aturan, atau undang-undang)",
+                    wrongMeaningID: "membekukan naskah agar tidak boleh direvisi selamanya",
+                    exampleEN: "Lawmakers voted to amend the regulation to clarify data privacy rules.",
+                    explainBenar: "'Amend' berarti mengubah, memperbaiki, atau menyempurnakan dokumen/aturan resmi.",
+                    explainSalah: "Membekukan naskah tanpa revisi bertolak belakang dengan 'amend'."
+                },
+                {
+                    id: "ox_24", indexNum: 24, word: "analogy", pos: "n.", level: "C1",
+                    correctMeaningID: "analogi; perbandingan dua hal yang memiliki kesamaan pola/hubungan",
+                    wrongMeaningID: "catatan kronologis tanggal tanpa perbandingan konsep",
+                    exampleEN: "The speaker used an analogy between traffic flow and electrical current.",
+                    explainBenar: "'Analogy' adalah analogi atau perbandingan untuk menjelaskan hubungan/konsep.",
+                    explainSalah: "Catatan kronologis tanggal tanpa perbandingan bukan definisi analogi."
+                },
+                {
+                    id: "ox_25", indexNum: 25, word: "anticipate", pos: "v.", level: "B2",
+                    correctMeaningID: "mengantisipasi atau memperkirakan sesuatu sebelum terjadi",
+                    wrongMeaningID: "mengabaikan tanda awal dan tidak menyiapkan langkah apa pun",
+                    exampleEN: "Hydrologists monitor upstream rainfall to anticipate seasonal river surges.",
+                    explainBenar: "'Anticipate' berarti mengantisipasi atau memperkirakan kejadian yang akan datang.",
+                    explainSalah: "Mengabaikan tanda awal tanpa persiapan berlawanan dengan mengantisipasi."
+                },
+                {
+                    id: "ox_26", indexNum: 26, word: "arbitrary", pos: "adj.", level: "C1",
+                    correctMeaningID: "sewenang-wenang atau berdasarkan kehendak acak tanpa dasar jelas",
+                    wrongMeaningID: "berdasarkan kriteria objektif dan rumus yang terukur",
+                    exampleEN: "Critics argued that the cutoff score seemed arbitrary rather than evidence-based.",
+                    explainBenar: "'Arbitrary' berarti sewenang-wenang atau dipilih secara acak tanpa dasar prinsip yang jelas.",
+                    explainSalah: "Berdasarkan kriteria objektif dan terukur berlawanan dengan 'arbitrary'."
+                },
+                {
+                    id: "ox_27", indexNum: 27, word: "assess", pos: "v.", level: "B2",
+                    correctMeaningID: "menilai atau mengevaluasi kualitas, dampak, atau kondisi sesuatu",
+                    wrongMeaningID: "mengabaikan hasil pengamatan tanpa melakukan evaluasi",
+                    exampleEN: "Environmental agencies assess air quality across multiple monitoring stations.",
+                    explainBenar: "'Assess' berarti menilai, menaksir, atau mengevaluasi suatu situasi/hasil.",
+                    explainSalah: "Mengabaikan pengamatan tanpa evaluasi bukan makna dari 'assess'."
+                },
+                {
+                    id: "ox_28", indexNum: 28, word: "assumption", pos: "n.", level: "B2",
+                    correctMeaningID: "asumsi; anggapan yang diterima begitu saja sebagai dasar argumen",
+                    wrongMeaningID: "bukti eksperimen langsung yang telah terverifikasi berulang",
+                    exampleEN: "Every economic projection rests on underlying assumptions about consumer behavior.",
+                    explainBenar: "'Assumption' adalah asumsi atau anggapan awal yang dijadikan pijakan.",
+                    explainSalah: "Bukti eksperimen yang terverifikasi berbeda dari asumsi awal."
+                },
+                {
+                    id: "ox_29", indexNum: 29, word: "authentic", pos: "adj.", level: "C1",
+                    correctMeaningID: "autentik; asli, sahih, dan bukan tiruan atau palsu",
+                    wrongMeaningID: "palsu, tiruan murahan, atau rekayasa semata",
+                    exampleEN: "Archivists verified that the manuscript was an authentic historical record.",
+                    explainBenar: "'Authentic' berarti asli, sahih, atau sesuai dengan aslinya.",
+                    explainSalah: "Palsu atau tiruan adalah lawan makna dari autentik."
+                },
+                {
+                    id: "ox_30", indexNum: 30, word: "autonomy", pos: "n.", level: "C1",
+                    correctMeaningID: "otonomi; kemandirian untuk mengatur urusan atau keputusan sendiri",
+                    wrongMeaningID: "ketergantungan penuh di bawah kendali pihak luar",
+                    exampleEN: "Greater operational autonomy allowed local clinics to adapt outreach programs.",
+                    explainBenar: "'Autonomy' berarti otonomi atau kemandirian mengatur diri sendiri.",
+                    explainSalah: "Ketergantungan penuh di bawah kendali luar bertolak belakang dengan otonomi."
+                },
+                {
+                    id: "ox_31", indexNum: 31, word: "beneficial", pos: "adj.", level: "B2",
+                    correctMeaningID: "bermanfaat atau memberi dampak positif bagi kesehatan/hasil",
+                    wrongMeaningID: "berbahaya dan merusak kondisi secara menyeluruh",
+                    exampleEN: "Shade trees along sidewalks provide beneficial cooling during afternoon heat.",
+                    explainBenar: "'Beneficial' berarti menguntungkan atau memberi manfaat positif.",
+                    explainSalah: "Berbahaya dan merusak adalah kebalikan dari bermanfaat."
+                },
+                {
+                    id: "ox_32", indexNum: 32, word: "bias", pos: "n.", level: "B2",
+                    correctMeaningID: "bias; kecenderungan atau keberpihakan yang memengaruhi penilaian",
+                    wrongMeaningID: "ketidakberpihakan mutlak tanpa sudut pandang tertentu",
+                    exampleEN: "Researchers design blind trials to reduce observer bias in data collection.",
+                    explainBenar: "'Bias' adalah kecenderungan atau keberpihakan yang memengaruhi objektivitas.",
+                    explainSalah: "Ketidakberpihakan mutlak berlawanan dengan adanya bias."
+                },
+                {
+                    id: "ox_33", indexNum: 33, word: "burden", pos: "n.", level: "C1",
+                    correctMeaningID: "beban berat (finansial, fisik, atau tanggung jawab) yang ditanggung",
+                    wrongMeaningID: "kemudahan atau keringanan beban tanpa tanggungan",
+                    exampleEN: "Long daily commutes place a heavy burden on low-income households.",
+                    explainBenar: "'Burden' sebagai kata benda berarti beban atau tanggungan yang berat.",
+                    explainSalah: "Kemudahan atau keringanan beban bertentangan dengan makna 'burden'."
+                },
+                {
+                    id: "ox_34", indexNum: 34, word: "capacity", pos: "n.", level: "B2",
+                    correctMeaningID: "kapasitas; daya tampung atau kemampuan maksimal suatu sistem/individu",
+                    wrongMeaningID: "ketidakmampuan total untuk menampung atau memproses",
+                    exampleEN: "The water treatment plant operates near full capacity during dry months.",
+                    explainBenar: "'Capacity' berarti kapasitas, daya tampung, atau kemampuan menampung/menghasilkan.",
+                    explainSalah: "Ketidakmampuan total tidak sesuai dengan arti kapasitas."
+                },
+                {
+                    id: "ox_35", indexNum: 35, word: "cease", pos: "v.", level: "C1",
+                    correctMeaningID: "berhenti atau menghentikan suatu kegiatan/proses",
+                    wrongMeaningID: "memulai kembali atau memperhebat berlangsungnya kegiatan",
+                    exampleEN: "Construction noise must cease after ten in the evening in residential zones.",
+                    explainBenar: "'Cease' berarti berhenti atau menghentikan sesuatu.",
+                    explainSalah: "Memulai atau memperhebat berlawanan dengan berhenti."
+                },
+                {
+                    id: "ox_36", indexNum: 36, word: "coherent", pos: "adj.", level: "C1",
+                    correctMeaningID: "koheren; runtut, logis, dan saling terhubung secara padu",
+                    wrongMeaningID: "terpecah-pecah tak beraturan dan sulit dipahami alurnya",
+                    exampleEN: "A coherent argument links each claim clearly to verifiable evidence.",
+                    explainBenar: "'Coherent' berarti logis, runtut, dan saling berkaitan dengan jelas.",
+                    explainSalah: "Terpecah-pecah tak beraturan adalah lawan makna dari koheren."
+                },
+                {
+                    id: "ox_37", indexNum: 37, word: "collaborate", pos: "v.", level: "C1",
+                    correctMeaningID: "berkolaborasi atau bekerja sama untuk mencapai tujuan bersama",
+                    wrongMeaningID: "bekerja terpisah secara tertutup tanpa saling berbagi data",
+                    exampleEN: "Biologists and engineers collaborate to design low-cost water sensors.",
+                    explainBenar: "'Collaborate' berarti bekerja sama atau berkolaborasi dalam suatu proyek/upaya.",
+                    explainSalah: "Bekerja terpisah secara tertutup bertolak belakang dengan kolaborasi."
+                },
+                {
+                    id: "ox_38", indexNum: 38, word: "compel", pos: "v.", level: "C1",
+                    correctMeaningID: "mendorong kuat atau memaksa karena keadaan atau kewajiban",
+                    wrongMeaningID: "membebaskan sepenuhnya tanpa dorongan atau keharusan",
+                    exampleEN: "Rising coastal erosion compelled planners to relocate vulnerable infrastructure.",
+                    explainBenar: "'Compel' berarti mendorong kuat atau memaksa karena alasan/keadaan tertentu.",
+                    explainSalah: "Membebaskan tanpa dorongan apa pun berlawanan dengan 'compel'."
+                },
+                {
+                    id: "ox_39", indexNum: 39, word: "compensate", pos: "v.", level: "C1",
+                    correctMeaningID: "mengompensasi atau memberi ganti rugi/penyeimbang atas kekurangan",
+                    wrongMeaningID: "memperparah kerugian tanpa memberi penggantian apa pun",
+                    exampleEN: "Extra study sessions helped compensate for topics missed during illness.",
+                    explainBenar: "'Compensate' berarti memberi kompensasi, ganti rugi, atau penyeimbang.",
+                    explainSalah: "Memperparah kerugian tanpa pengganti bukan makna dari 'compensate'."
+                },
+                {
+                    id: "ox_40", indexNum: 40, word: "comprehensive", pos: "adj.", level: "B2",
+                    correctMeaningID: "komprehensif; menyeluruh dan mencakup banyak aspek penting",
+                    wrongMeaningID: "sangat sempit dan hanya menyoroti satu detail kecil",
+                    exampleEN: "The report offers a comprehensive review of urban energy transitions.",
+                    explainBenar: "'Comprehensive' berarti komprehensif, luas, dan mencakup keseluruhan aspek.",
+                    explainSalah: "Sangat sempit dan hanya satu detail kecil berlawanan dengan komprehensif."
+                },
+                {
+                    id: "ox_41", indexNum: 41, word: "compromise", pos: "n.", level: "C1",
+                    correctMeaningID: "kompromi; kesepakatan bersama melalui penyesuaian tuntutan kedua pihak",
+                    wrongMeaningID: "kemenangan sepihak tanpa perundingan atau penyesuaian",
+                    exampleEN: "Budget negotiations required a compromise between infrastructure and welfare.",
+                    explainBenar: "'Compromise' sebagai kata benda berarti kompromi atau titik temu bersama.",
+                    explainSalah: "Kemenangan sepihak tanpa penyesuaian bukan arti kompromi."
+                },
+                {
+                    id: "ox_42", indexNum: 42, word: "conceive", pos: "v.", level: "C1",
+                    correctMeaningID: "merancang dalam pikiran, membayangkan, atau mencetuskan gagasan",
+                    wrongMeaningID: "menghapus ingatan tentang rencana yang sudah ada",
+                    exampleEN: "The transit corridor was conceived to connect suburban hubs efficiently.",
+                    explainBenar: "'Conceive' berarti mencetuskan, membayangkan, atau merumuskan ide.",
+                    explainSalah: "Menghapus ingatan rencana berlawanan dengan mencetuskan gagasan."
+                },
+                {
+                    id: "ox_43", indexNum: 43, word: "concise", pos: "adj.", level: "C1",
+                    correctMeaningID: "ringkas, padat, dan jelas tanpa kata-kata yang bertele-tele",
+                    wrongMeaningID: "berbelit-belit dan dipenuhi pengulangan yang tidak perlu",
+                    exampleEN: "Concise summaries help readers grasp key findings quickly.",
+                    explainBenar: "'Concise' berarti singkat, padat, dan langsung pada intinya.",
+                    explainSalah: "Berbelit-belit dan penuh pengulangan adalah kebalikan dari ringkas."
+                },
+                {
+                    id: "ox_44", indexNum: 44, word: "consensus", pos: "n.", level: "C1",
+                    correctMeaningID: "konsensus; kesepakatan umum di antara kelompok atau pakar",
+                    wrongMeaningID: "pertentangan tajam tanpa satu pun titik temu",
+                    exampleEN: "Scientific consensus emerged regarding the long-term warming trend.",
+                    explainBenar: "'Consensus' berarti kesepakatan umum atau mufakat bersama.",
+                    explainSalah: "Pertentangan tajam tanpa titik temu bertentangan dengan konsensus."
+                },
+                {
+                    id: "ox_45", indexNum: 45, word: "consequently", pos: "adv.", level: "B2",
+                    correctMeaningID: "akibatnya; sebagai konsekuensi dari hal yang disebutkan sebelumnya",
+                    wrongMeaningID: "secara kebetulan tanpa kaitan sebab-akibat apa pun",
+                    exampleEN: "Soil moisture dropped sharply; consequently, germination rates declined.",
+                    explainBenar: "'Consequently' adalah kata keterangan yang menunjukkan akibat atau konsekuensi.",
+                    explainSalah: "Kebetulan tanpa kaitan sebab-akibat bukan makna 'consequently'."
+                },
+                {
+                    id: "ox_46", indexNum: 46, word: "conserve", pos: "v.", level: "C1",
+                    correctMeaningID: "melestarikan atau menghemat sumber daya agar tetap terjaga",
+                    wrongMeaningID: "menguras habis cadangan sumber daya tanpa batas",
+                    exampleEN: "Drip irrigation helps farmers conserve freshwater in dry regions.",
+                    explainBenar: "'Conserve' berarti melestarikan, menjaga, atau menghemat penggunaan.",
+                    explainSalah: "Menguras habis tanpa batas berlawanan dengan melestarikan/menghemat."
+                },
+                {
+                    id: "ox_47", indexNum: 47, word: "considerable", pos: "adj.", level: "B2",
+                    correctMeaningID: "cukup besar atau signifikan dalam jumlah, ukuran, atau dampak",
+                    wrongMeaningID: "sangat kecil dan nyaris tidak terasa dampaknya",
+                    exampleEN: "Upgrading school laboratories requires a considerable initial investment.",
+                    explainBenar: "'Considerable' berarti cukup besar, banyak, atau berarti/signifikan.",
+                    explainSalah: "Sangat kecil dan nyaris tak terasa bertentangan dengan 'considerable'."
+                },
+                {
+                    id: "ox_48", indexNum: 48, word: "constitute", pos: "v.", level: "C1",
+                    correctMeaningID: "menyusun, membentuk, atau merupakan bagian/unsur dari keseluruhan",
+                    wrongMeaningID: "menguraikan hingga hancur dan kehilangan bentuk",
+                    exampleEN: "Small enterprises constitute the majority of employment in many towns.",
+                    explainBenar: "'Constitute' berarti membentuk, menyusun, atau menjadi unsur dari sesuatu.",
+                    explainSalah: "Menguraikan hingga hancur bertolak belakang dengan menyusun/membentuk."
+                },
+                {
+                    id: "ox_49", indexNum: 49, word: "constraint", pos: "n.", level: "C1",
+                    correctMeaningID: "kendala atau batasan yang membatasi pilihan atau tindakan",
+                    wrongMeaningID: "keleluasaan tak terbatas tanpa hambatan apa pun",
+                    exampleEN: "Tight budget constraints forced planners to prioritize high-impact routes.",
+                    explainBenar: "'Constraint' berarti pembatas, kendala, atau faktor yang membatasi.",
+                    explainSalah: "Keleluasaan tak terbatas tanpa hambatan adalah lawan dari kendala."
+                },
+                {
+                    id: "ox_50", indexNum: 50, word: "contradiction", pos: "n.", level: "C1",
+                    correctMeaningID: "kontradiksi; pertentangan antara dua pernyataan, fakta, atau gagasan",
+                    wrongMeaningID: "keselarasan penuh yang saling menguatkan tanpa selisih",
+                    exampleEN: "There is a contradiction between claiming green goals and expanding coal.",
+                    explainBenar: "'Contradiction' adalah pertentangan atau ketidaksesuaian antar-pernyataan/fakta.",
+                    explainSalah: "Keselarasan penuh yang saling menguatkan bertentangan dengan kontradiksi."
+                }
+            ];
+
+            // =========================================================================
+            // 3. DATA BACAAN ENGLISH (12 SOSHUM + 12 SAINTEK = 24 ARTIKEL PANJANG)
+            // =========================================================================
+            const READING_PASSAGES = {
+                soshum: [
+                    // 1 bulan lalu (4)
+                    {
+                        id: "so_1", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Urban Public Spaces, Pedestrian Design, and Everyday Social Cohesion",
+                        tag: "Sociology & Urban Policy",
+                        source: "The Guardian • Cities & Urban Planning",
+                        sourceUrl: "https://www.theguardian.com/commentisfree/2025/aug/18/ai-walk-more-quickly-socialise-less-public-spaces",
+                        paragraphs: [
+                            "Over the past two decades, urban planners across fast-growing metropolitan areas have increasingly debated how street geometry and public space design shape daily social life. While bustling sidewalks and crowded commercial districts may appear lively at a glance, urban researchers observing pedestrian movement note that people often treat shared corridors merely as fast transit routes rather than places to pause, converse, or linger.",
+                            "Historically, plazas, shaded parks, and neighborhood markets functioned as essential civic commons where residents from different socioeconomic backgrounds crossed paths without prior appointments. These informal encounters matter sociologically because they expose individuals to perspectives, routines, and communities outside their immediate digital or residential bubbles.",
+                            "When daily life becomes increasingly fragmented between private vehicles, enclosed malls, and curated online feeds, opportunities for low-stakes public interaction can gradually narrow. Scholars warn that losing everyday contact with the broader public may weaken civic empathy and make collaborative problem-solving across social divides more difficult.",
+                            "Crucially, revitalizing public space does not mean romanticizing the past or ignoring modern challenges such as heat stress, accessibility, and safety. Urban designers emphasize that thoughtful environmental cues—such as shaded benches, drinking fountains, wider sidewalks, and welcoming seating—encourage people to slow down and engage naturally with their surroundings.",
+                            "At the same time, long-term success depends on equitable municipal governance. If green parks and walkable plazas are concentrated only in affluent neighborhoods while lower-income districts face traffic congestion and neglected walkways, public infrastructure risks reinforcing inequality rather than building shared civic belonging."
+                        ]
+                    },
+                    {
+                        id: "so_2", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Digital Literacy, Recommendation Algorithms, and Public Trust in News",
+                        tag: "Media & Communication",
+                        source: "Reuters Institute for the Study of Journalism • Digital News Report",
+                        sourceUrl: "https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/dnr-executive-summary",
+                        paragraphs: [
+                            "The rapid shift toward social feeds, short-form video platforms, and independent online creators has fundamentally changed how young audiences encounter news and public affairs. Rather than visiting a single newspaper homepage or watching a scheduled broadcast, readers increasingly scroll through personalized streams shaped by engagement-driven recommendation systems.",
+                            "While digital distribution lowers barriers to publishing and expands access to diverse viewpoints, it also creates incentives that favor urgency, emotional arousal, and simplification. Nuanced policy trade-offs or methodological caveats rarely perform as strongly in fast-moving feeds as bold claims or partisan framing.",
+                            "Media researchers observe that many news consumers feel uncertain about how to separate verified reporting from speculation, sponsored commentary, or outright misinformation. High awareness of online manipulation does not automatically translate into effective verification habits when users read quickly on mobile screens.",
+                            "Consequently, educators and media literacy advocates argue that reading instruction in secondary and higher education must equip students to examine source provenance, cross-check claims across independent outlets, and recognize how their own prior beliefs shape what seems persuasive.",
+                            "Strengthening critical media literacy is not a single-step cure for information disorder, yet citizens who understand editorial standards and algorithmic curation are far better positioned to participate thoughtfully in democratic debates and evidence-based decision-making."
+                        ]
+                    },
+                    {
+                        id: "so_3", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Youth Financial Resilience and Behavioral Shifts in Cashless Economies",
+                        tag: "Economics & Behavior",
+                        source: "The Economist • Trade & Economic Insights",
+                        sourceUrl: "https://insights.economistenterprise.com/projects/trade-in-transition/regional-analysis-asia-pacific/",
+                        paragraphs: [
+                            "Digital payment apps, QR transactions, and instant installment services have become standard fixtures of everyday commerce for students and young earners. Paying with a tap or a few screen presses removes friction from routine purchases, making small transactions faster and more convenient across retail, transit, and food services.",
+                            "From a behavioral economics perspective, however, moving away from physical cash alters how individuals perceive spending limits. Handing over physical banknotes creates a tangible sense of outflow, whereas digital balances and deferred payment prompts can make recurring micro-expenses easier to overlook until monthly bills accumulate.",
+                            "Empirical studies on young consumers show a dual pattern: digital finance tools can support disciplined saving and budgeting when paired with clear tracking features, yet easy credit access and peer lifestyle pressure can encourage impulsive buying among users with limited financial experience.",
+                            "Structural factors also shape how resilient young households remain when living costs fluctuate. Access to transparent fee disclosures, realistic credit limits, and practical guidance on emergency savings helps prevent short-term convenience from turning into long-term financial strain.",
+                            "Economists conclude that financial resilience depends on combining user-friendly digital infrastructure with early, practical education so young people can make deliberate choices rather than reactive ones."
+                        ]
+                    },
+                    {
+                        id: "so_4", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Preserving Indigenous Languages and Oral Knowledge in a Digital Age",
+                        tag: "Culture & Anthropology",
+                        source: "UNESCO • Digital Preservation & Cultural Heritage",
+                        sourceUrl: "https://www.unesco.org/en/articles/digital-preservation-indigenous-languages-intersection-technology-and-culture",
+                        paragraphs: [
+                            "Linguists estimate that a large share of the world's spoken languages face dwindling intergenerational transmission as economic opportunities, schooling, and media increasingly concentrate in major national or global languages. When younger speakers shift exclusively to dominant languages, everyday fluency in ancestral tongues can erode within just two or three generations.",
+                            "The loss of an indigenous language carries profound cultural and ecological consequences. Local vocabularies often encode centuries of specialized knowledge about medicinal plants, seasonal weather signs, land stewardship, kinship systems, and oral history that cannot be translated word-for-word without losing nuance.",
+                            "In recent years, community leaders, linguists, and technologists have collaborated to build digital dictionaries, community audio recordings, and standardized character support so lesser-known languages can exist visibly on computers and smartphones.",
+                            "Yet digital archiving alone cannot keep a language alive if speakers rarely use it in daily conversation, classrooms, or local creative expression. Sustainable revitalization requires active community ownership, youth participation, and respectful partnerships rather than top-down extraction.",
+                            "By supporting living linguistic communities alongside open educational resources, societies can protect cultural diversity while enabling younger generations to stay connected to their heritage."
+                        ]
+                    },
+                    // 3 bulan lalu (4)
+                    {
+                        id: "so_5", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Remote Work Shifts, Digital Connectivity, and Regional Economic Equality",
+                        tag: "Labor Economics",
+                        source: "World Bank • Labor & Flexible Work Insights",
+                        sourceUrl: "https://blogs.worldbank.org/en/opendata/flexibility-at-work--insights-from-50-years-of-data",
+                        paragraphs: [
+                            "Advances in cloud collaboration and flexible work policies have allowed certain office-based roles to decouple from daily commutes to central business districts. In principle, remote or hybrid arrangements can enable skilled professionals in secondary cities or regional towns to earn competitive incomes while living closer to extended family.",
+                            "However, labor economists emphasize that feasibility differs sharply across sectors and income groups. Occupations in construction, logistics, retail, agriculture, and clinical care require physical presence on-site, meaning remote flexibility is concentrated largely among white-collar and digitally connected workers.",
+                            "Geographic and infrastructural gaps further complicate the picture. Even when a job task could theoretically be performed from home, unreliable broadband speeds, unstable electricity, or lack of quiet workspace limit participation in lower-income and rural regions.",
+                            "Without targeted investment in digital infrastructure and vocational training, rapid shifts in labor markets risk widening spatial and income disparities both within countries and between regions with unequal connectivity.",
+                            "Policy analysts suggest that pairing broadband expansion with local skill hubs and clear labor protections can help distribute economic opportunities more evenly beyond major capital cities."
+                        ]
+                    },
+                    {
+                        id: "so_6", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Public Libraries Reimagined as Civic and Educational Learning Hubs",
+                        tag: "Education & Society",
+                        source: "School Library Journal & BBC Learning Hub Review",
+                        sourceUrl: "https://www.slj.com/story/slj-reviews-bbc-learning-hub-database",
+                        paragraphs: [
+                            "Predictions that search engines and e-books would render physical libraries obsolete have largely been overturned by how communities actually use public reading rooms. Modern libraries have evolved from quiet book repositories into dynamic learning centers that support literacy, digital skills, and independent study.",
+                            "For many students, home environments can be noisy, crowded, or constrained by limited internet bandwidth. A well-lit public library provides a structured, low-cost space to read lengthy texts, prepare for exams, and access curated reference collections without commercial distractions.",
+                            "Many municipal libraries also host workshops on information evaluation, language learning, coding basics, and career readiness, serving residents across age groups from early childhood learners to older adults.",
+                            "Education researchers note that accessible community learning spaces play an important role in narrowing opportunity gaps, especially when paired with school reading initiatives and trained librarians who guide learners toward reliable sources.",
+                            "Sustaining these institutions requires steady public budgets and updated collections that reflect both foundational literature and contemporary academic needs."
+                        ]
+                    },
+                    {
+                        id: "so_7", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Managing Overtourism to Protect Fragile Heritage and Local Livelihoods",
+                        tag: "Geography & Tourism",
+                        source: "National Geographic • Overtourism & Sustainable Travel",
+                        sourceUrl: "https://www.nationalgeographic.com/travel/article/what-is-overtourism",
+                        paragraphs: [
+                            "Tourism generates vital employment, foreign exchange, and cultural visibility for historic towns, islands, and natural landmarks around the world. Yet when visitor arrivals surge beyond local carrying capacity—especially in compact heritage streets or sensitive ecological sites—rapid crowding can strain everyday community life.",
+                            "Residents in heavily visited destinations frequently point to rising housing costs driven by short-term rentals, seasonal congestion on local roads, higher waste volumes, and physical wear on fragile monuments or trails.",
+                            "At the same time, heavy-handed bans alone can harm small vendors, guides, and family-run businesses that depend on seasonal income. Geographers and tourism planners argue that effective management requires balancing economic livelihoods with ecological and cultural limits.",
+                            "Practical measures include timed-entry reservations, dispersing visitors toward lesser-known regional attractions, promoting off-peak travel, and enforcing clear rules on waste and environmental conduct.",
+                            "Sustainable tourism succeeds when local communities have a real voice in planning and when travelers approach destinations with curiosity, restraint, and respect for everyday residents."
+                        ]
+                    },
+                    {
+                        id: "so_8", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Participatory Budgeting and Citizen Engagement in Local Governance",
+                        tag: "Political Science",
+                        source: "OECD • Public Governance & Civic Participation",
+                        sourceUrl: "https://www.nationalgeographic.com/travel/article/overtourism-how-to-make-global-tourism-sustainable",
+                        paragraphs: [
+                            "Public budgets often feel remote to citizens because technical line items and multi-year allocations can be difficult to follow from the outside. Participatory budgeting seeks to bridge that gap by inviting residents to propose, discuss, and vote on how a designated share of local public funds is spent.",
+                            "In practice, community-selected projects often focus on practical neighborhood priorities such as safer pedestrian crossings, street lighting near schools, public park upgrades, or local recycling facilities that address immediate daily needs.",
+                            "Proponents argue that direct participation improves public policy in two ways: local residents bring grounded knowledge of neighborhood conditions, and seeing community ideas implemented builds stronger trust in local institutions.",
+                            "However, researchers caution that participatory processes can become unrepresentative if meetings are poorly publicized or dominated by already well-connected groups. Inclusive outreach, accessible language, and transparent follow-up on project execution are essential.",
+                            "When implemented thoughtfully, participatory budgeting complements representative governance by turning civic engagement into concrete, accountable public outcomes."
+                        ]
+                    },
+                    // 6 bulan lalu (4)
+                    {
+                        id: "so_9", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Demographic Aging and Intergenerational Solidarity in Modern Societies",
+                        tag: "Demography & Welfare",
+                        source: "United Nations DESA • Intergenerational Solidarity",
+                        sourceUrl: "https://social.desa.un.org/issues/ageing/news/un-network-on-ageing-newsletter-73",
+                        paragraphs: [
+                            "Longer life expectancy and lower fertility rates are gradually reshaping age structures across many countries, increasing the proportion of older adults relative to working-age populations. This demographic transition presents major fiscal and social questions regarding healthcare access, pension sustainability, and long-term eldercare.",
+                            "Public debates sometimes frame aging populations solely as an economic burden, overlooking the substantial contributions older adults make through mentoring, caregiving, volunteer work, and accumulated professional experience.",
+                            "Demographers and social policy experts emphasize that intergenerational solidarity—mutual support and knowledge exchange across age cohorts—helps societies adapt more smoothly than treating generations as competitors for scarce resources.",
+                            "Policy responses range from flexible phased retirement and age-friendly workplaces to community care networks and lifelong skill programs that allow older residents to remain active and socially connected.",
+                            "By planning early for demographic shifts and fostering cooperation across generations, societies can promote dignity in older age while safeguarding opportunities for younger workers."
+                        ]
+                    },
+                    {
+                        id: "so_10", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Community Microfinance and Women-Led Small Enterprises",
+                        tag: "Development Economics",
+                        source: "World Bank • Women Entrepreneurs & Inclusive Finance",
+                        sourceUrl: "https://www.worldbank.org/en/news/feature/2025/06/30/microfinancing-pakistan-s-women-entrepreneurs-a-chance-for-a-better-life",
+                        paragraphs: [
+                            "Micro and small enterprises form a major share of employment in developing economies, yet women entrepreneurs frequently encounter steeper barriers when seeking formal bank credit due to limited collateral, smaller loan sizes, or informal business registration.",
+                            "Community-based microfinance and women's savings groups address part of this gap by providing smaller, accessible loans alongside peer accountability and basic financial training for activities such as food processing, tailoring, and local trade.",
+                            "Development studies indicate that when women gain greater control over business income and household resources, funds are frequently directed toward family nutrition, children's schooling, and health expenses, generating broader social benefits.",
+                            "At the same time, economists note that credit alone cannot solve every business challenge. High interest costs, market access hurdles, and lack of digital or inventory skills can limit growth if loans are not paired with practical training and fair terms.",
+                            "Combining responsible microfinance with skill development and market linkages helps small women-led ventures build steadier livelihoods over time."
+                        ]
+                    },
+                    {
+                        id: "so_11", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Habit Loops, Cues, and Cognitive Load in Everyday Study Routines",
+                        tag: "Cognitive Psychology",
+                        source: "Psychology Today & Science Focus • Habit Formation",
+                        sourceUrl: "https://www.psychologytoday.com/us/basics/habit-formation",
+                        paragraphs: [
+                            "A large share of everyday human behavior operates through habits—learned sequences of action triggered by familiar cues that require less conscious deliberation once established. In learning contexts, habits matter because relying purely on sporadic bursts of motivation often leads to inconsistency when schedules get busy.",
+                            "Cognitive and behavioral researchers describe habit formation around a recurring cycle of cue, routine, and reward. When a study behavior is tied to a consistent time or existing daily cue, starting becomes less mentally taxing than negotiating with oneself every single day.",
+                            "Starting small also lowers resistance. Short, repeatable practice blocks are easier to sustain over weeks than overly ambitious plans that cause burnout after a few days, especially when preparing for long-term exams like UTBK SNBT.",
+                            "Equally important is how learners respond to occasional setbacks. Missing a single day does not erase prior progress unless it triggers a spiral of self-criticism and abandonment; returning quickly to the routine restores momentum.",
+                            "Understanding how cues and manageable rewards shape behavior enables students to build steady study habits that conserve mental energy for deep comprehension."
+                        ]
+                    },
+                    {
+                        id: "so_12", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Regional Trade Cooperation and Supply Chain Resilience in Asia-Pacific",
+                        tag: "International Relations",
+                        source: "Economist Impact • Trade in Transition",
+                        sourceUrl: "https://insights.economistenterprise.com/projects/trade-in-transition/regional-analysis-asia-pacific/",
+                        paragraphs: [
+                            "Global trade networks over recent years have faced repeated stress tests from geopolitical shifts, logistics bottlenecks, and changing tariff policies. In response, many manufacturers and exporters are diversifying supply chains rather than relying on a single production hub or shipping route.",
+                            "Regional trade agreements and harmonized customs standards play an important role in lowering friction across neighboring economies. Reduced tariffs, clearer rules of origin, and streamlined digital customs clearance help goods move more predictably.",
+                            "For smaller exporters, navigating international trade rules can be daunting when regulatory standards differ sharply from one market to another. Digital trade tools and regional supplier networks help smaller firms participate more smoothly in broader value chains.",
+                            "However, trade diversification brings its own trade-offs, including higher coordination costs, regulatory compliance demands, and competition for skilled workers and infrastructure.",
+                            "Analysts note that resilient trade strategies rely on flexibility, clear standards, and cooperative regional institutions capable of adapting to sudden economic shocks."
+                        ]
+                    }
+                ],
+                saintek: [
+                    // 1 bulan lalu (4)
+                    {
+                        id: "sa_1", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Mangrove Forests as Coastal Buffers and Long-Term Carbon Sinks",
+                        tag: "Ecology & Climate Science",
+                        source: "UNESCO-IOC & Coastal Ecosystem Research",
+                        sourceUrl: "https://tsunami.ioc.unesco.org/en/articles/mangroves-natures-shield-against-coastal-hazards-savegre-biosphere-reserve",
+                        paragraphs: [
+                            "Mangrove ecosystems thrive along tropical and subtropical coastlines where tidal waters meet land, forming dense forests adapted to salty, waterlogged sediment. Far from being wastelands, these intertidal habitats provide vital ecological and protective services for coastal communities.",
+                            "During storms, high tides, and coastal surges, tangled prop roots and dense canopy structures slow incoming water flow and dissipate wave energy. This physical buffering helps reduce shoreline erosion and lessens flood damage to nearby settlements, farmland, and infrastructure.",
+                            "Mangroves also play an outsized role in global carbon storage. Because oxygen-poor, waterlogged mud slows down microbial decomposition, carbon captured from the atmosphere by mangrove trees and trapped sediments can remain locked away for centuries.",
+                            "Despite their value, coastal development, aquaculture conversion, and pollution have degraded large areas of mangrove habitat globally. Restoring degraded tidal zones requires matching species selection to local hydrology and salinity conditions.",
+                            "Protecting and rehabilitating healthy mangrove belts offers a nature-based strategy that simultaneously supports marine nurseries, coastal safety, and climate mitigation."
+                        ]
+                    },
+                    {
+                        id: "sa_2", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Grid-Scale Energy Storage for Variable Renewable Power Systems",
+                        tag: "Physics & Engineering",
+                        source: "MIT News • Energy & Grid Storage",
+                        sourceUrl: "https://news.mit.edu/2025/using-liquid-air-grid-scale-energy-storage-0410",
+                        paragraphs: [
+                            "Solar photovoltaics and wind turbines generate electricity with zero direct operational emissions, and their installation costs have fallen dramatically. Yet unlike dispatchable thermal plants that burn fuel on demand, solar and wind output varies with sunlight, cloud cover, and wind speed.",
+                            "To keep electricity supply steady when generation dips or evening demand peaks, power engineers rely on grid-scale energy storage systems that absorb excess power when supply is abundant and release it back into the grid when needed.",
+                            "Lithium-ion batteries are widely deployed for rapid response and short-duration balancing, while researchers are advancing alternative storage approaches—such as pumped hydro, thermal storage, and liquefied-air systems—for longer durations and different geographic settings.",
+                            "Each storage technology involves engineering trade-offs involving round-trip efficiency, land footprint, upfront capital cost, safety, and supply-chain mineral availability.",
+                            "Building a reliable low-carbon power grid therefore depends on combining complementary storage options with smarter transmission and flexible demand management."
+                        ]
+                    },
+                    {
+                        id: "sa_3", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Plant Sensors and Precision Irrigation in Water-Stressed Farming",
+                        tag: "Agritech & Plant Science",
+                        source: "ScienceDaily • Agricultural & Sensor Research",
+                        sourceUrl: "https://www.sciencedaily.com/releases/2018/01/180103194646.htm",
+                        paragraphs: [
+                            "Agriculture accounts for a large share of freshwater withdrawals worldwide, making efficient water use essential as erratic rainfall and heatwaves increasingly challenge crop production. Traditional irrigation schedules based on fixed calendars often over-water some fields while leaving water-stressed plants undetected until yield loss begins.",
+                            "Advances in micro-sensors and wearable plant monitoring allow researchers and growers to track indicators such as leaf transpiration, temperature, and moisture directly on crops. Detecting physiological stress early helps farmers deliver water closer to actual plant needs.",
+                            "When combined with weather forecasts and targeted drip or micro-sprinkler delivery, precision irrigation reduces unnecessary water evaporation and deep drainage below the root zone.",
+                            "More efficient water application also helps limit nutrient runoff into rivers and groundwater, protecting water quality while supporting healthier root environments.",
+                            "Practical adoption in real farms still requires durable, low-cost hardware and straightforward data tools that fit everyday agricultural workflows."
+                        ]
+                    },
+                    {
+                        id: "sa_4", timeKey: "1m", timeLabel: "1 bulan lalu", readMin: "6 mnt baca",
+                        title: "Seaweed Biopolymers as Alternatives to Conventional Plastics",
+                        tag: "Materials Chemistry",
+                        source: "MDPI Foods • Seaweed Biopolymer Packaging",
+                        sourceUrl: "https://www.mdpi.com/2304-8158/13/19/3212",
+                        paragraphs: [
+                            "Conventional synthetic plastics are valued for durability and low cost, yet their resistance to natural breakdown causes persistent waste accumulation in landfills, rivers, and marine habitats. This has spurred intense research into biopolymers derived from renewable biological sources, including marine algae.",
+                            "Brown, red, and green seaweeds contain natural polysaccharides—such as alginate, carrageenan, and agar—that can form films, coatings, and flexible packaging materials. Because seaweed cultivation does not require arable farmland or freshwater irrigation, it avoids some land-use pressures of terrestrial crops.",
+                            "However, replacing petroleum-based packaging comes with technical hurdles. Biopolymer films can be sensitive to humidity or water vapor and may require blending or reinforcement to achieve suitable mechanical strength and shelf-life protection.",
+                            "Materials scientists are testing composite formulations and natural additives to improve barrier performance while preserving biodegradability under realistic disposal conditions.",
+                            "Whether seaweed-based materials scale widely will depend on cost-effective processing, reliable supply chains, and clear end-of-life composting or recycling infrastructure."
+                        ]
+                    },
+                    // 3 bulan lalu (4)
+                    {
+                        id: "sa_5", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Urban Heat Islands and Reflective Surfaces in Warming Cities",
+                        tag: "Atmospheric Science",
+                        source: "NASA Science • Urban Heat Island Research",
+                        sourceUrl: "https://science.nasa.gov/kids/earth/what-is-an-urban-heat-island/",
+                        paragraphs: [
+                            "Dense cities frequently record noticeably higher air and surface temperatures than surrounding rural areas, a phenomenon known as the urban heat island effect. Dark asphalt roads, tar roofs, and concrete buildings absorb substantial solar radiation during the day and release heat slowly after sunset.",
+                            "Rural landscapes covered by vegetation and moist soil cool themselves partly through evapotranspiration, as plants release water vapor while shading the ground. Replacing vegetation with impervious surfaces reduces natural cooling and traps heat within narrow street canyons.",
+                            "Elevated urban temperatures do more than cause discomfort; they increase air-conditioning demand, raise peak electricity loads, and heighten heat-related health risks for vulnerable residents during heatwaves.",
+                            "Satellite thermal observations help city planners map extreme heat hotspots and test interventions such as reflective cool roofs, lighter pavements, permeable surfaces, and expanded urban tree canopies.",
+                            "No single measure cools an entire metropolis on its own, so effective heat mitigation combines surface reflectivity, greenery, and climate-responsive building design."
+                        ]
+                    },
+                    {
+                        id: "sa_6", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Point-of-Care Biosensors for Faster Clinical Diagnostics",
+                        tag: "Biotechnology & Health",
+                        source: "PATH & WHO Prequalification Diagnostic Report",
+                        sourceUrl: "https://www.path.org/our-impact/media-center/sd-biosensor-receives-who-prequalification-of-the-standard-g6pd-test/",
+                        paragraphs: [
+                            "Timely medical diagnosis is essential for choosing safe, effective treatments and limiting the spread of infectious conditions. In many clinics and primary health centers, however, sending samples to centralized laboratories can introduce delays due to transport logistics, equipment needs, or specialized staffing.",
+                            "Point-of-care diagnostic devices and biosensors aim to bring rapid, reliable testing closer to the patient. By integrating biochemical recognition elements with compact signal readers, modern tests can analyze small biological samples on-site within minutes.",
+                            "Rapid results allow clinicians to make informed treatment decisions during a single visit, helping ensure patients receive appropriate therapy safely rather than waiting days for lab turnarounds.",
+                            "For global health programs, devices must meet strict accuracy standards while remaining simple to operate, stable across varying temperatures, and affordable for routine use in resource-limited settings.",
+                            "Continued validation, quality assurance, and health-worker training remain vital so diagnostic innovations translate into real-world patient care."
+                        ]
+                    },
+                    {
+                        id: "sa_7", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Monitoring Ocean Currents and Heat to Improve Weather Forecasts",
+                        tag: "Oceanography",
+                        source: "NOAA • Global Ocean Monitoring & Extreme Events",
+                        sourceUrl: "https://globalocean.noaa.gov/research/extreme-events-program/",
+                        paragraphs: [
+                            "The world's oceans absorb and store a vast share of excess heat in the climate system, acting as a major driver of atmospheric weather patterns over seasons and years. Shifts in sea surface temperature, salinity, and ocean currents influence rainfall distribution, monsoon timing, and storm intensity.",
+                            "When tropical cyclones or hurricanes pass over warm upper-ocean layers with strong heat content, heat transfer from water to air can fuel rapid intensification. Accurate forecasting therefore requires observing what happens beneath the ocean surface, not only at the top.",
+                            "Oceanographers rely on networks of satellites, profiling floats, gliders, and drifting buoys to track temperature and current profiles across vast basins that are otherwise difficult to sample.",
+                            "Integrating real-time ocean observations into coupled atmosphere-ocean numerical models helps meteorologists anticipate extreme weather risks earlier and provide clearer warnings to coastal communities.",
+                            "Sustaining long-term ocean observing arrays is crucial as warming waters alter familiar climate patterns across ocean basins."
+                        ]
+                    },
+                    {
+                        id: "sa_8", timeKey: "3m", timeLabel: "3 bulan lalu", readMin: "6 mnt baca",
+                        title: "Geothermal Energy Potential and Deep Heat Technologies",
+                        tag: "Earth Science & Energy",
+                        source: "International Energy Agency (IEA) • Geothermal Report",
+                        sourceUrl: "https://www.iea.org/reports/the-future-of-geothermal-energy/global-geothermal-potential-for-electricity-generation-using-egs-technologies",
+                        paragraphs: [
+                            "Beneath Earth's crust, natural heat flows continuously from the planet's interior and radioactive decay in rocks, offering a steady energy source that does not depend on sunlight or wind conditions. Geothermal power plants can provide continuous baseload or flexible electricity generation around the clock.",
+                            "Historically, conventional geothermal projects focused mainly on regions with naturally permeable hot reservoirs near volcanic or tectonic activity, limiting deployment to specific geological settings.",
+                            "Newer engineering approaches, including enhanced geothermal systems and advanced closed-loop designs, aim to access heat from deeper or less permeable rock formations by circulating fluid through engineered pathways.",
+                            "Expanding geothermal capacity still requires careful subsurface characterization, upfront drilling investment, water management, and induced-seismicity monitoring to ensure safe and sustainable operation.",
+                            "Energy analysts note that where geological conditions and drilling economics align, geothermal power can complement variable renewables in clean electricity systems."
+                        ]
+                    },
+                    // 6 bulan lalu (4)
+                    {
+                        id: "sa_9", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Building Heat Resilience in Coral Reef Restoration Efforts",
+                        tag: "Marine Biology",
+                        source: "National Geographic • Climate-Resilient Coral Research",
+                        sourceUrl: "https://www.nationalgeographic.com/environment/article/climate-resilient-coral-species-offer-hope-for-world-reefs",
+                        paragraphs: [
+                            "Coral reefs occupy a tiny fraction of the ocean floor yet support an extraordinary diversity of marine life and protect shorelines from wave energy. Rising ocean temperatures have made coral bleaching more frequent and severe, stressing the symbiotic algae that supply corals with much of their energy.",
+                            "When thermal stress lasts too long or becomes too intense, corals expel their symbiotic algae and turn pale, increasing the risk of disease and mortality if water temperatures do not cool in time.",
+                            "Marine scientists are exploring ways to bolster reef recovery, including selecting or conditioning heat-tolerant coral strains and symbiotic algae in controlled tanks and ocean nurseries before outplanting fragments onto degraded reefs.",
+                            "Experiments simulating warmer ocean conditions show that tolerance varies across coral species and individuals, offering encouraging leads for restoration—though extreme heatwaves still test biological limits.",
+                            "Researchers stress that reef restoration buys time and supports local recovery, but long-term survival of coral ecosystems still depends on curbing global greenhouse gas emissions and ocean warming."
+                        ]
+                    },
+                    {
+                        id: "sa_10", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "How Carbon Injection and Alternative Chemistry Reshape Low-Carbon Cement",
+                        tag: "Civil Engineering",
+                        source: "MIT News • Concrete & Low-Carbon Cement",
+                        sourceUrl: "https://news.mit.edu/2026/carbon-dioxide-rewires-how-cement-sets-0611",
+                        paragraphs: [
+                            "Concrete is the most widely used construction material globally, underpinning housing, bridges, dams, and transit networks. Yet producing traditional Portland cement clinker requires heating raw materials to high temperatures and releases substantial carbon dioxide both from fuel combustion and chemical calcination.",
+                            "Because global infrastructure demand continues to grow, engineers are pursuing multiple pathways to lower concrete's carbon footprint without compromising structural strength or durability.",
+                            "One promising avenue involves reacting carbon dioxide during cement mixing or curing so carbon becomes mineralized within solid carbonate compounds while influencing how binding hydrates form in the paste.",
+                            "Other complementary strategies include partially replacing clinker with supplementary cementitious materials, optimizing mix proportions, and improving structural design efficiency so less material is needed overall.",
+                            "Widespread adoption will require standardized testing, reliable carbon-accounting verification, and cost-competitive production across diverse construction markets."
+                        ]
+                    },
+                    {
+                        id: "sa_11", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Laser Mapping and Remote Sensing of Tropical Forest Canopies",
+                        tag: "Remote Sensing & Ecology",
+                        source: "University of Cambridge Plant Sciences • Global Canopy Laser Study",
+                        sourceUrl: "https://www.plantsci.cam.ac.uk/news/groundbreaking-study-puts-global-forest-structures-laser-focus",
+                        paragraphs: [
+                            "Tropical forests store vast amounts of terrestrial carbon and harbor rich biodiversity, yet measuring forest height and structure across rugged, cloud-prone terrain has long been challenging using ground plots alone.",
+                            "Light detection and ranging—known as LiDAR—uses laser pulses from aircraft or satellites to measure distances precisely, allowing some beams to pass through small gaps in leaves and record both canopy tops and the ground below.",
+                            "By combining three-dimensional laser measurements with satellite radar, optical imagery, and machine learning models, ecologists can estimate canopy height and forest biomass across broad landscapes more consistently.",
+                            "Detailed structural maps help scientists monitor forest degradation, assess carbon stocks, and prioritize conservation corridors where habitat connectivity matters most.",
+                            "Combining remote sensing data with on-the-ground ecological field checks ensures that large-scale forest maps remain accurate and locally grounded."
+                        ]
+                    },
+                    {
+                        id: "sa_12", timeKey: "6m", timeLabel: "6 bulan lalu", readMin: "6 mnt baca",
+                        title: "Preparing Digital Infrastructure for Post-Quantum Cryptography",
+                        tag: "Computer Science",
+                        source: "IEEE Spectrum • Cryptography & Security",
+                        sourceUrl: "https://www.mdpi.com/2072-4292/17/21/3592",
+                        paragraphs: [
+                            "Modern digital security—from online banking and messaging apps to government records and software updates—relies heavily on public-key cryptographic algorithms that are practically impossible for today's classical computers to break within reasonable timeframes.",
+                            "Advances in quantum computing research suggest that sufficiently large and fault-tolerant quantum machines could eventually run algorithms capable of solving certain mathematical problems underlying current encryption much faster than classical systems.",
+                            "Even before large-scale quantum cryptanalysis arrives, security experts warn about 'harvest now, decrypt later' risks, where encrypted data intercepted today could be stored and decrypted in the future.",
+                            "In response, standards bodies and cryptographers have developed post-quantum cryptographic algorithms designed to run on existing classical hardware while resisting known quantum attacks.",
+                            "Migrating complex global software and network systems takes years of careful testing and inventorying, making early preparation essential for long-term data security."
+                        ]
+                    }
+                ]
+            };
+
+            // =========================================================================
+            // 5. HELPER LOCALSTORAGE & DOM
+            // =========================================================================
+            function loadJSON(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function saveJSON(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    // Abaikan jika penyimpanan penuh atau diblokir
+                }
+            }
+
+            function clearElement(el) {
+                while (el.firstChild) {
+                    el.removeChild(el.firstChild);
+                }
+            }
+
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = temp;
+                }
+                return copy;
+            }
+
+            // =========================================================================
+            // 6. TEMA TERANG / GELAP (PASTEL)
+            // =========================================================================
+            function applyTheme(theme) {
+                const isDark = theme === "dark";
+                document.documentElement.classList.toggle("dark", isDark);
+                document.documentElement.classList.toggle("light", !isDark);
+                localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+                const btn = document.getElementById("theme-toggle-btn");
+                if (btn) {
+                    btn.textContent = isDark ? "Tema Terang" : "Tema Gelap";
+                }
+            }
+
+            function initTheme() {
+                const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+                if (saved === "dark" || saved === "light") {
+                    applyTheme(saved);
+                } else {
+                    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                    applyTheme(prefersDark ? "dark" : "light");
+                }
+            }
+
+            // =========================================================================
+            // 7. TIMER BELAJAR (START / PAUSE)
+            // =========================================================================
+            function formatDuration(totalSec) {
+                const safeSec = Math.max(0, Math.floor(totalSec));
+                const hrs = Math.floor(safeSec / 3600);
+                const mins = Math.floor((safeSec % 3600) / 60);
+                const secs = safeSec % 60;
+                const pad = (n) => (n < 10 ? "0" + n : String(n));
+                return pad(hrs) + ":" + pad(mins) + ":" + pad(secs);
+            }
+
+            function updateTimerUI() {
+                const disp = document.getElementById("timer-display");
+                const btn = document.getElementById("timer-toggle-btn");
+                if (disp) {
+                    disp.textContent = formatDuration(state.timerSeconds);
+                }
+                if (btn) {
+                    btn.textContent = state.timerRunning ? "Pause" : "Start";
+                }
+            }
+
+            function toggleTimer() {
+                if (state.timerRunning) {
+                    state.timerRunning = false;
+                    if (state.timerIntervalId !== null) {
+                        clearInterval(state.timerIntervalId);
+                        state.timerIntervalId = null;
+                    }
+                    localStorage.setItem(STORAGE_KEYS.TIMER_SECONDS, String(state.timerSeconds));
+                    updateTimerUI();
+                } else {
+                    state.timerRunning = true;
+                    updateTimerUI();
+                    state.timerIntervalId = setInterval(() => {
+                        state.timerSeconds += 1;
+                        updateTimerUI();
+                        if (state.timerSeconds % 10 === 0) {
+                            localStorage.setItem(STORAGE_KEYS.TIMER_SECONDS, String(state.timerSeconds));
+                        }
+                    }, 1000);
+                }
+            }
+
+            // =========================================================================
+            // 8. RIWAYAT & BEST STREAK
+            // =========================================================================
+            function getHistory() {
+                return loadJSON(STORAGE_KEYS.HISTORY, {});
+            }
+
+            function saveHistory(hist) {
+                saveJSON(STORAGE_KEYS.HISTORY, hist);
+            }
+
+            function getBestStreak() {
+                return parseInt(localStorage.getItem(STORAGE_KEYS.BEST_STREAK) || "0", 10) || 0;
+            }
+
+            function updateBestStreak(candidateStreak) {
+                const currentBest = getBestStreak();
+                if (candidateStreak > currentBest) {
+                    localStorage.setItem(STORAGE_KEYS.BEST_STREAK, String(candidateStreak));
+                    return candidateStreak;
+                }
+                return currentBest;
+            }
+
+            function recordWordResult(item, isCorrect) {
+                const hist = getHistory();
+                const prev = hist[item.id] || {
+                    id: item.id,
+                    indexNum: item.indexNum,
+                    word: item.word,
+                    pos: item.pos,
+                    level: item.level,
+                    correctMeaningID: item.correctMeaningID,
+                    wrongMeaningID: item.wrongMeaningID,
+                    exampleEN: item.exampleEN,
+                    explainBenar: item.explainBenar,
+                    explainSalah: item.explainSalah,
+                    seenCount: 0,
+                    correctCount: 0,
+                    wrongCount: 0,
+                    lastResult: "NONE"
+                };
+
+                prev.seenCount += 1;
+                if (isCorrect) {
+                    prev.correctCount += 1;
+                    prev.lastResult = "CORRECT";
+                } else {
+                    prev.wrongCount += 1;
+                    prev.lastResult = "WRONG";
+                }
+                prev.updatedAt = Date.now();
+                hist[item.id] = prev;
+                saveHistory(hist);
+            }
+
+            // =========================================================================
+            // 9. NAVIGASI VIEW & STATISTIK MENU UTAMA
+            // =========================================================================
+            function showView(viewName) {
+                const views = {
+                    home: document.getElementById("view-home"),
+                    quiz: document.getElementById("view-quiz"),
+                    result: document.getElementById("view-result"),
+                    learned: document.getElementById("view-learned")
+                };
+
+                Object.keys(views).forEach((key) => {
+                    if (views[key]) {
+                        views[key].classList.toggle("hidden", key !== viewName);
+                    }
+                });
+
+                const tabHome = document.getElementById("tab-home-btn");
+                const tabLearned = document.getElementById("tab-learned-btn");
+                if (viewName === "learned") {
+                    tabLearned.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sageBg text-sageText border border-sageBorder";
+                    tabHome.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft hover:bg-dustyBg";
+                    renderLearnedList();
+                } else {
+                    tabHome.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-dustyBg text-dustyText border border-dustyBorder";
+                    tabLearned.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft hover:bg-dustyBg";
+                }
+
+                if (viewName === "home") {
+                    updateHomeStats();
+                }
+            }
+
+            function updateHomeStats() {
+                const hist = getHistory();
+                const items = Object.values(hist);
+                const learnedTotal = items.length;
+                const wrongTotal = items.filter((it) => it.lastResult === "WRONG").length;
+
+                let totalCorrect = 0;
+                let totalWrong = 0;
+                items.forEach((it) => {
+                    totalCorrect += it.correctCount || 0;
+                    totalWrong += it.wrongCount || 0;
+                });
+                const totalAttempts = totalCorrect + totalWrong;
+                const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+                document.getElementById("bank-count-label").textContent = String(VOCAB_BANK.length);
+                document.getElementById("stat-best-streak").textContent = String(getBestStreak());
+                document.getElementById("stat-learned-total").textContent = String(learnedTotal);
+                document.getElementById("stat-accuracy-total").textContent = accuracy + "%";
+                document.getElementById("stat-wrong-total").textContent = String(wrongTotal);
+                document.getElementById("learned-count-badge").textContent = String(learnedTotal);
+
+                const wrongBtn = document.getElementById("start-wrong-btn");
+                if (wrongTotal > 0) {
+                    wrongBtn.textContent = "Ulangi Kata yang Salah (" + wrongTotal + ")";
+                    wrongBtn.disabled = false;
+                    wrongBtn.classList.remove("opacity-50", "cursor-not-allowed");
+                } else {
+                    wrongBtn.textContent = "Ulangi Kata yang Salah (0)";
+                    wrongBtn.disabled = true;
+                    wrongBtn.classList.add("opacity-50", "cursor-not-allowed");
+                }
+            }
+
+            // =========================================================================
+            // 10. LOGIKA KUIS ACTIVE RECALL (SKOR STREAK: +5, +10, +15... / SALAH -3)
+            // =========================================================================
+            function getNextCorrectPoints() {
+                return (state.streak + 1) * 5;
+            }
+
+            function updateQuizHud() {
+                const total = state.queue.length;
+                const currentNum = Math.min(state.currentIndex + 1, total);
+                document.getElementById("quiz-progress-badge").textContent = "Soal " + currentNum + "/" + total;
+                document.getElementById("quiz-score-badge").textContent = "Skor: " + state.score;
+                document.getElementById("quiz-streak-badge").textContent = "Streak: " + state.streak;
+                document.getElementById("quiz-next-point-badge").textContent = "Poin Berikutnya: +" + getNextCorrectPoints();
+
+                const pct = total > 0 ? Math.round((state.currentIndex / total) * 100) : 0;
+                document.getElementById("quiz-progress-bar").style.width = pct + "%";
+            }
+
+            function startQuizWithPool(pool, countOption) {
+                if (!pool || pool.length === 0) return;
+
+                const shuffled = shuffleArray(pool);
+                let selected = shuffled;
+                if (countOption !== "ALL") {
+                    const num = parseInt(countOption, 10);
+                    if (!Number.isNaN(num) && num > 0) {
+                        selected = shuffled.slice(0, Math.min(num, shuffled.length));
+                    }
+                }
+
+                state.queue = selected;
+                state.currentIndex = 0;
+                state.score = 0;
+                state.streak = 0;
+                state.benarCount = 0;
+                state.salahCount = 0;
+                state.answered = false;
+                state.sessionWrong = [];
+
+                showView("quiz");
+                renderQuestion();
+            }
+
+            function renderQuestion() {
+                if (state.currentIndex >= state.queue.length) {
+                    renderResult();
+                    return;
+                }
+
+                state.answered = false;
+                const item = state.queue[state.currentIndex];
+                updateQuizHud();
+
+                document.getElementById("quiz-index-badge").textContent = "#" + item.indexNum;
+                document.getElementById("quiz-level-badge").textContent = item.level;
+                document.getElementById("quiz-pos-badge").textContent = item.pos;
+                document.getElementById("quiz-word").textContent = item.word;
+                document.getElementById("quiz-example").textContent = '"' + item.exampleEN + '"';
+
+                document.getElementById("feedback-box").classList.add("hidden");
+
+                // Acak posisi jawaban benar (A atau B)
+                const isCorrectFirst = Math.random() < 0.5;
+                const choices = isCorrectFirst
+                    ? [
+                        { label: "A", text: item.correctMeaningID, isCorrect: true },
+                        { label: "B", text: item.wrongMeaningID, isCorrect: false }
+                    ]
+                    : [
+                        { label: "A", text: item.wrongMeaningID, isCorrect: false },
+                        { label: "B", text: item.correctMeaningID, isCorrect: true }
+                    ];
+
+                const optionsContainer = document.getElementById("quiz-options");
+                clearElement(optionsContainer);
+
+                choices.forEach((choice) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "option-btn smooth-card text-left bg-surface hover:bg-dustyBg/50 border border-borderSoft rounded-2xl p-4 flex items-start gap-3";
+
+                    const badge = document.createElement("span");
+                    badge.className = "shrink-0 w-7 h-7 rounded-xl bg-card border border-borderSoft flex items-center justify-center text-xs font-extrabold text-charcoal";
+                    badge.textContent = choice.label;
+
+                    const txt = document.createElement("span");
+                    txt.className = "text-xs sm:text-sm font-bold text-charcoal leading-snug";
+                    txt.textContent = choice.text;
+
+                    btn.appendChild(badge);
+                    btn.appendChild(txt);
+
+                    btn.addEventListener("click", () => handleSelectAnswer(choice, item, btn, optionsContainer));
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            function handleSelectAnswer(choice, item, clickedBtn, optionsContainer) {
+                if (state.answered) return;
+                state.answered = true;
+
+                const allBtns = optionsContainer.querySelectorAll("button");
+                allBtns.forEach((b) => {
+                    b.disabled = true;
+                });
+
+                const statusEl = document.getElementById("feedback-status");
+                const benarEl = document.getElementById("feedback-benar-text");
+                const salahEl = document.getElementById("feedback-salah-text");
+                const nextBtn = document.getElementById("next-question-btn");
+
+                if (choice.isCorrect) {
+                    state.streak += 1;
+                    const gained = state.streak * 5;
+                    state.score += gained;
+                    state.benarCount += 1;
+                    updateBestStreak(state.streak);
+                    recordWordResult(item, true);
+
+                    clickedBtn.className = "option-btn smooth-card text-left bg-sageBg border-2 border-sageBorder rounded-2xl p-4 flex items-start gap-3";
+                    statusEl.className = "px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-sageBg text-sageText border border-sageBorder";
+                    statusEl.textContent = "Tepat! +" + gained + " poin (Streak " + state.streak + " × 5)";
+                } else {
+                    state.streak = 0;
+                    state.score = Math.max(0, state.score - 3);
+                    state.salahCount += 1;
+                    state.sessionWrong.push(item);
+                    recordWordResult(item, false);
+
+                    clickedBtn.className = "option-btn smooth-card text-left bg-peachBg border-2 border-peachBorder rounded-2xl p-4 flex items-start gap-3";
+                    statusEl.className = "px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-peachBg text-peachText border border-peachBorder";
+                    statusEl.textContent = "Kurang tepat! -3 poin (min. 0) • Streak reset ke 0, poin benar kembali ke +5";
+                }
+
+                benarEl.textContent = item.correctMeaningID + " — " + item.explainBenar;
+                salahEl.textContent = item.wrongMeaningID + " — " + item.explainSalah;
+
+                nextBtn.textContent = (state.currentIndex + 1 >= state.queue.length)
+                    ? "Lihat Hasil Akhir →"
+                    : "Soal Berikutnya →";
+
+                document.getElementById("feedback-box").classList.remove("hidden");
+                updateQuizHud();
+                updateHomeStats();
+            }
+
+            function renderResult() {
+                showView("result");
+                const total = state.queue.length;
+                const accuracy = total > 0 ? Math.round((state.benarCount / total) * 100) : 0;
+
+                document.getElementById("res-score").textContent = String(state.score);
+                document.getElementById("res-accuracy").textContent = accuracy + "%";
+                document.getElementById("res-bs").textContent = state.benarCount + " / " + state.salahCount;
+                document.getElementById("res-best-streak").textContent = String(getBestStreak());
+
+                const wrongWrapper = document.getElementById("res-wrong-wrapper");
+                const wrongList = document.getElementById("res-wrong-list");
+                clearElement(wrongList);
+
+                const retryWrongBtn = document.getElementById("res-retry-wrong-btn");
+                if (state.sessionWrong.length > 0) {
+                    wrongWrapper.classList.remove("hidden");
+                    retryWrongBtn.disabled = false;
+                    retryWrongBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+                    state.sessionWrong.forEach((w) => {
+                        const row = document.createElement("div");
+                        row.className = "bg-surface border border-borderSoft rounded-2xl p-3.5 space-y-1";
+
+                        const head = document.createElement("p");
+                        head.className = "text-xs sm:text-sm font-extrabold text-charcoal";
+                        head.textContent = "#" + w.indexNum + " " + w.word + " (" + w.pos + ", " + w.level + ") — " + w.correctMeaningID;
+
+                        const exp = document.createElement("p");
+                        exp.className = "text-xs text-muted";
+                        exp.textContent = w.explainBenar;
+
+                        row.appendChild(head);
+                        row.appendChild(exp);
+                        wrongList.appendChild(row);
+                    });
+                } else {
+                    wrongWrapper.classList.add("hidden");
+                    retryWrongBtn.disabled = true;
+                    retryWrongBtn.classList.add("opacity-50", "cursor-not-allowed");
+                }
+            }
+
+            // =========================================================================
+            // 11. DAFTAR KATA DIPELAJARI
+            // =========================================================================
+            function renderLearnedList() {
+                const hist = getHistory();
+                const allItems = Object.values(hist).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                const filtered = allItems.filter((it) => {
+                    if (state.learnedFilter === "CORRECT") return it.lastResult === "CORRECT";
+                    if (state.learnedFilter === "WRONG") return it.lastResult === "WRONG";
+                    return true;
+                });
+
+                const listEl = document.getElementById("learned-list");
+                clearElement(listEl);
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement("p");
+                    empty.className = "text-xs sm:text-sm text-muted py-6 text-center";
+                    empty.textContent = "Belum ada kata pada filter ini. Mulai latihan kuis untuk menyimpan riwayat kata.";
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                filtered.forEach((it) => {
+                    const card = document.createElement("div");
+                    card.className = "bg-surface border border-borderSoft rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2";
+
+                    const left = document.createElement("div");
+                    left.className = "space-y-0.5";
+
+                    const title = document.createElement("p");
+                    title.className = "text-xs sm:text-sm font-extrabold text-charcoal";
+                    title.textContent = "#" + it.indexNum + " " + it.word + " (" + it.pos + ", " + it.level + ")";
+
+                    const meaning = document.createElement("p");
+                    meaning.className = "text-xs text-muted";
+                    meaning.textContent = it.correctMeaningID;
+
+                    left.appendChild(title);
+                    left.appendChild(meaning);
+
+                    const right = document.createElement("div");
+                    right.className = "flex items-center gap-2 shrink-0";
+
+                    const statusBadge = document.createElement("span");
+                    const isWrong = it.lastResult === "WRONG";
+                    statusBadge.className = isWrong
+                        ? "px-2.5 py-1 rounded-full text-[11px] font-bold bg-peachBg text-peachText border border-peachBorder"
+                        : "px-2.5 py-1 rounded-full text-[11px] font-bold bg-sageBg text-sageText border border-sageBorder";
+                    statusBadge.textContent = isWrong ? "Perlu Diulang" : "Benar";
+
+                    const countBadge = document.createElement("span");
+                    countBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-card text-muted border border-borderSoft";
+                    countBadge.textContent = "✓" + (it.correctCount || 0) + " / ✕" + (it.wrongCount || 0);
+
+                    right.appendChild(statusBadge);
+                    right.appendChild(countBadge);
+
+                    card.appendChild(left);
+                    card.appendChild(right);
+                    listEl.appendChild(card);
+                });
+            }
+
+            // =========================================================================
+            // 12. RENDER BACAAN ENGLISH (SOSHUM & SAINTEK, FILTER WAKTU & READER)
+            // =========================================================================
+            function getReadArticles() {
+                return loadJSON(STORAGE_KEYS.READ_ARTICLES, {});
+            }
+
+            function markArticleRead(articleId) {
+                const readMap = getReadArticles();
+                readMap[articleId] = true;
+                saveJSON(STORAGE_KEYS.READ_ARTICLES, readMap);
+            }
+
+            function updateReadingProgressSummary() {
+                const readMap = getReadArticles();
+                const allArticles = READING_PASSAGES.soshum.concat(READING_PASSAGES.saintek);
+                const readCount = allArticles.filter((a) => Boolean(readMap[a.id])).length;
+                document.getElementById("reading-progress-summary").textContent = readCount + "/" + allArticles.length + " Dibaca";
+            }
+
+            function applyReaderFontSize() {
+                const bodyEl = document.getElementById("reader-body");
+                const indEl = document.getElementById("reader-font-indicator");
+                bodyEl.style.fontSize = state.readerFontSize + "px";
+                indEl.textContent = state.readerFontSize + "px";
+                localStorage.setItem(STORAGE_KEYS.READER_FONT_SIZE, String(state.readerFontSize));
+            }
+
+            function openReader(article) {
+                state.activeArticle = article;
+                document.getElementById("reading-content").classList.add("hidden");
+                document.getElementById("reading-time-filters").classList.add("hidden");
+                document.getElementById("reading-toast").classList.add("hidden");
+
+                document.getElementById("reader-tag").textContent = article.tag;
+                document.getElementById("reader-time").textContent = article.timeLabel;
+                document.getElementById("reader-readtime").textContent = article.readMin;
+                document.getElementById("reader-title").textContent = article.title;
+                document.getElementById("reader-source-text").textContent = article.source;
+                const sourceLinkEl = document.getElementById("reader-source-link");
+                sourceLinkEl.href = article.sourceUrl;
+                sourceLinkEl.textContent = "Buka Web Berita Asli (" + article.source.split("•")[0].trim() + ") →";
+
+                const bodyEl = document.getElementById("reader-body");
+                clearElement(bodyEl);
+                article.paragraphs.forEach((txt) => {
+                    const p = document.createElement("p");
+                    p.textContent = txt;
+                    bodyEl.appendChild(p);
+                });
+
+                applyReaderFontSize();
+                const readerEl = document.getElementById("reading-reader");
+                readerEl.classList.remove("hidden");
+                readerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            function closeReader() {
+                state.activeArticle = null;
+                document.getElementById("reading-reader").classList.add("hidden");
+                document.getElementById("reading-content").classList.remove("hidden");
+                document.getElementById("reading-time-filters").classList.remove("hidden");
+                renderReading();
+            }
+
+            function renderReading() {
+                const soshumBtn = document.getElementById("reading-tab-soshum");
+                const saintekBtn = document.getElementById("reading-tab-saintek");
+
+                if (state.readingTab === "soshum") {
+                    soshumBtn.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder";
+                    saintekBtn.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft";
+                } else {
+                    saintekBtn.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sageBg text-sageText border border-sageBorder";
+                    soshumBtn.className = "px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft";
+                }
+
+                updateReadingProgressSummary();
+
+                const readMap = getReadArticles();
+                const rawList = READING_PASSAGES[state.readingTab] || [];
+                const filtered = state.readingTimeFilter === "ALL"
+                    ? rawList
+                    : rawList.filter((item) => item.timeKey === state.readingTimeFilter);
+
+                const container = document.getElementById("reading-content");
+                clearElement(container);
+
+                filtered.forEach((p) => {
+                    const isRead = Boolean(readMap[p.id]);
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "smooth-card text-left bg-surface hover:bg-dustyBg/40 border border-borderSoft rounded-2xl p-4 flex flex-col justify-between gap-2.5 h-full";
+
+                    const top = document.createElement("div");
+                    top.className = "space-y-1.5 w-full";
+
+                    const badges = document.createElement("div");
+                    badges.className = "flex flex-wrap items-center gap-1.5";
+
+                    const timeBadge = document.createElement("span");
+                    timeBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-lavenderBg text-lavenderText border border-lavenderBorder";
+                    timeBadge.textContent = p.timeLabel;
+
+                    const readTimeBadge = document.createElement("span");
+                    readTimeBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-card text-muted border border-borderSoft";
+                    readTimeBadge.textContent = p.readMin;
+
+                    badges.appendChild(timeBadge);
+                    badges.appendChild(readTimeBadge);
+
+                    if (isRead) {
+                        const doneBadge = document.createElement("span");
+                        doneBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sageBg text-sageText border border-sageBorder";
+                        doneBadge.textContent = "✓ Sudah dibaca";
+                        badges.appendChild(doneBadge);
+                    }
+
+                    const title = document.createElement("h3");
+                    title.className = "text-sm font-extrabold text-charcoal leading-snug";
+                    title.textContent = p.title;
+
+                    const snippet = document.createElement("p");
+                    snippet.className = "text-xs text-muted line-clamp-2";
+                    snippet.textContent = p.paragraphs[0];
+
+                    top.appendChild(badges);
+                    top.appendChild(title);
+                    top.appendChild(snippet);
+
+                    const foot = document.createElement("div");
+                    foot.className = "flex items-center justify-between w-full pt-2 border-t border-borderSoft/70 text-[11px] font-bold text-dustyText";
+                    const srcShort = document.createElement("span");
+                    srcShort.textContent = p.source.split("•")[0].trim();
+                    const cta = document.createElement("span");
+                    cta.textContent = "Baca →";
+                    foot.appendChild(srcShort);
+                    foot.appendChild(cta);
+
+                    card.appendChild(top);
+                    card.appendChild(foot);
+                    card.addEventListener("click", () => openReader(p));
+                    container.appendChild(card);
+                });
+            }
+
+            // =========================================================================
+            // 13. INISIALISASI EVENT LISTENER
+            // =========================================================================
+            function bindEvents() {
+                // Theme toggle
+                document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+                    const isDark = document.documentElement.classList.contains("dark");
+                    applyTheme(isDark ? "light" : "dark");
+                });
+
+                // Timer toggle
+                document.getElementById("timer-toggle-btn").addEventListener("click", toggleTimer);
+
+                // Tab navigasi
+                document.getElementById("tab-home-btn").addEventListener("click", () => showView("home"));
+                document.getElementById("tab-learned-btn").addEventListener("click", () => showView("learned"));
+
+                // Filter Level
+                document.querySelectorAll(".level-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        state.selectedLevel = btn.dataset.level;
+                        document.querySelectorAll(".level-btn").forEach((b) => {
+                            b.className = b === btn
+                                ? "level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-sageBg text-sageText border border-sageBorder"
+                                : "level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft";
+                        });
+                    });
+                });
+
+                // Filter Jumlah Soal
+                document.querySelectorAll(".count-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        state.selectedCount = btn.dataset.count;
+                        document.querySelectorAll(".count-btn").forEach((b) => {
+                            b.className = b === btn
+                                ? "count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-dustyBg text-dustyText border border-dustyBorder"
+                                : "count-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-surface text-charcoal border border-borderSoft";
+                        });
+                    });
+                });
+
+                // Mulai Kuis
+                document.getElementById("start-quiz-btn").addEventListener("click", () => {
+                    let pool = VOCAB_BANK;
+                    if (state.selectedLevel !== "ALL") {
+                        pool = VOCAB_BANK.filter((w) => w.level === state.selectedLevel);
+                    }
+                    startQuizWithPool(pool, state.selectedCount);
+                });
+
+                // Ulangi kata yang salah dari Menu Utama
+                document.getElementById("start-wrong-btn").addEventListener("click", () => {
+                    const wrongItems = Object.values(getHistory()).filter((it) => it.lastResult === "WRONG");
+                    if (wrongItems.length > 0) {
+                        startQuizWithPool(wrongItems, "ALL");
+                    }
+                });
+
+                // Kembali ke Menu dari Kuis
+                document.getElementById("quiz-back-menu-btn").addEventListener("click", () => showView("home"));
+
+                // Lanjut soal berikutnya
+                document.getElementById("next-question-btn").addEventListener("click", () => {
+                    state.currentIndex += 1;
+                    renderQuestion();
+                });
+
+                // Tombol layar hasil
+                document.getElementById("res-replay-btn").addEventListener("click", () => {
+                    let pool = VOCAB_BANK;
+                    if (state.selectedLevel !== "ALL") {
+                        pool = VOCAB_BANK.filter((w) => w.level === state.selectedLevel);
+                    }
+                    startQuizWithPool(pool, state.selectedCount);
+                });
+                document.getElementById("res-retry-wrong-btn").addEventListener("click", () => {
+                    if (state.sessionWrong.length > 0) {
+                        startQuizWithPool(state.sessionWrong, "ALL");
+                    }
+                });
+                document.getElementById("res-home-btn").addEventListener("click", () => showView("home"));
+
+                // Filter Kata Dipelajari
+                document.querySelectorAll(".learned-filter-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        state.learnedFilter = btn.dataset.filter;
+                        document.querySelectorAll(".learned-filter-btn").forEach((b) => {
+                            b.className = b === btn
+                                ? "learned-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sageBg text-sageText border border-sageBorder"
+                                : "learned-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft";
+                        });
+                        renderLearnedList();
+                    });
+                });
+
+                document.getElementById("learned-practice-all-btn").addEventListener("click", () => {
+                    const allLearned = Object.values(getHistory());
+                    if (allLearned.length > 0) {
+                        startQuizWithPool(allLearned, "ALL");
+                    }
+                });
+
+                document.getElementById("learned-practice-wrong-btn").addEventListener("click", () => {
+                    const wrongLearned = Object.values(getHistory()).filter((it) => it.lastResult === "WRONG");
+                    if (wrongLearned.length > 0) {
+                        startQuizWithPool(wrongLearned, "ALL");
+                    }
+                });
+
+                // Modal Reset Riwayat
+                const modal = document.getElementById("confirm-modal");
+                document.getElementById("learned-reset-btn").addEventListener("click", () => modal.classList.remove("hidden"));
+                document.getElementById("modal-cancel-btn").addEventListener("click", () => modal.classList.add("hidden"));
+                document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+                    localStorage.removeItem(STORAGE_KEYS.HISTORY);
+                    modal.classList.add("hidden");
+                    updateHomeStats();
+                    renderLearnedList();
+                });
+
+                // Tab Bacaan Soshum / Saintek
+                document.getElementById("reading-tab-soshum").addEventListener("click", () => {
+                    state.readingTab = "soshum";
+                    closeReader();
+                });
+                document.getElementById("reading-tab-saintek").addEventListener("click", () => {
+                    state.readingTab = "saintek";
+                    closeReader();
+                });
+
+                // Filter Jangka Waktu Bacaan
+                document.querySelectorAll(".reading-time-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        state.readingTimeFilter = btn.dataset.time;
+                        document.querySelectorAll(".reading-time-btn").forEach((b) => {
+                            b.className = b === btn
+                                ? "reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-dustyBg text-dustyText border border-dustyBorder"
+                                : "reading-time-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface text-charcoal border border-borderSoft";
+                        });
+                        renderReading();
+                    });
+                });
+
+                // Kontrol Reader Full-Text
+                document.getElementById("reader-back-btn").addEventListener("click", closeReader);
+                document.getElementById("reader-font-dec").addEventListener("click", () => {
+                    state.readerFontSize = Math.max(12, state.readerFontSize - 1);
+                    applyReaderFontSize();
+                });
+                document.getElementById("reader-font-inc").addEventListener("click", () => {
+                    state.readerFontSize = Math.min(24, state.readerFontSize + 1);
+                    applyReaderFontSize();
+                });
+                document.getElementById("reader-finish-btn").addEventListener("click", () => {
+                    if (state.activeArticle) {
+                        markArticleRead(state.activeArticle.id);
+                    }
+                    closeReader();
+                    const toast = document.getElementById("reading-toast");
+                    toast.classList.remove("hidden");
+                    setTimeout(() => toast.classList.add("hidden"), 3000);
+                });
+            }
+
+            // Boot Aplikasi
+            function init() {
+                initTheme();
+                state.timerSeconds = parseInt(localStorage.getItem(STORAGE_KEYS.TIMER_SECONDS) || "0", 10) || 0;
+                state.readerFontSize = parseInt(localStorage.getItem(STORAGE_KEYS.READER_FONT_SIZE) || "15", 10) || 15;
+                updateTimerUI();
+                bindEvents();
+                updateHomeStats();
+                renderReading();
+                showView("home");
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
