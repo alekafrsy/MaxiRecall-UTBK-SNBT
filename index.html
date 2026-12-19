@@ -1141,6 +1141,51 @@
       EXTRA_VOCAB_SPECS.forEach(([word, pos, level, source, meaning, example, translation]) => {
         addEntry({ word, pos, level, source, meaning, example, translation });
       });
+// Gabungkan data dari file eksternal (awl.js, oxford3000.js, oxford5000.js)
+if (typeof AWL_DATA !== 'undefined') {
+  AWL_DATA.forEach(item => {
+    const w = typeof item === 'string' ? item : item.word;
+    addEntry({
+      word: w,
+      pos: item.pos || 'noun',
+      level: item.level || 'B2',
+      source: 'AWL 570',
+      meaning: item.meaning || `Kosakata akademik penting dalam teks UTBK: "${w}"`,
+      example: item.example || `The concept of "${w}" frequently appears in academic reading.`,
+      translation: item.translation || `Konsep "${w}" sering muncul dalam bacaan akademik.`
+    });
+  });
+}
+
+if (typeof OXFORD_3000 !== 'undefined') {
+  OXFORD_3000.forEach(item => {
+    const w = typeof item === 'string' ? item : item.word;
+    addEntry({
+      word: w,
+      pos: item.pos || 'noun',
+      level: item.level || 'B1',
+      source: 'Oxford 3000',
+      meaning: item.meaning || `Kosakata inti bahasa Inggris (Oxford 3000): "${w}"`,
+      example: item.example || `Understanding "${w}" helps build strong reading comprehension.`,
+      translation: item.translation || `Memahami kata "${w}" membantu membangun pemahaman bacaan.`
+    });
+  });
+}
+
+if (typeof OXFORD_5000 !== 'undefined') {
+  OXFORD_5000.forEach(item => {
+    const w = typeof item === 'string' ? item : item.word;
+    addEntry({
+      word: w,
+      pos: item.pos || 'noun',
+      level: item.level || 'C1',
+      source: 'Oxford 5000',
+      meaning: item.meaning || `Kosakata tingkat lanjut (Oxford 5000): "${w}"`,
+      example: item.example || `Advanced texts often use "${w}" to express precise ideas.`,
+      translation: item.translation || `Teks tingkat lanjut sering menggunakan "${w}" untuk menyatakan gagasan secara tepat.`
+    });
+  });
+}
 
       // Sort alphabetically by headword for clean browsing & A-Z filtering
       bank.sort((a, b) => a.word.localeCompare(b.word));
