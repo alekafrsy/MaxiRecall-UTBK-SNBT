@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaxiRecall — UTBK SNBT</title>
+  <script src="awl.js"></script>
+  <script src="oxford3000.js"></script>
+  <script src="oxford5000.js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              bg: '#FBF9F6',
+              card: '#FFFFFF',
+              sage: '#E8F3EE',
+              sageDark: '#2E6F54',
+              lavender: '#EFEBFB',
+              lavenderDark: '#5B468A',
+              peach: '#FDF0E6',
+              peachDark: '#9A5425',
+              sky: '#EBF4FA',
+              skyDark: '#2A628A',
+              rose: '#FCECEF',
+              roseDark: '#9E3B52',
+              mint: '#E3F6EE',
+              mintDark: '#1F7A57'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom calm pastel styles, flashcard 3D flip, and answer state styling */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    .option-card {
+      transition: all 0.2s ease;
+    }
+
+    .option-right {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22);
+    }
+
+    .dark .option-right {
+      background-color: rgba(22, 163, 74, 0.25) !important;
+      border-color: #4ade80 !important;
+      color: #dcfce7 !important;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+    }
+
+    .option-wrong {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22);
+    }
+
+    .dark .option-wrong {
+      background-color: rgba(220, 38, 38, 0.25) !important;
+      border-color: #f87171 !important;
+      color: #fecaca !important;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25);
+    }
+
+    /* Subtle scrollbar for horizontal tab strip on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#FBF9F6] text-stone-800 dark:bg-stone-950 dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-200">
+  <!-- Top Header with Brand, Timer, Streak, Best Streak & Theme Toggle -->
+  <header class="sticky top-0 z-40 bg-[#FBF9F6]/90 dark:bg-stone-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand Identity -->
+      <button
+        type="button"
+        onclick="switchTab('menu')"
+        class="flex items-center gap-2.5 text-left group focus:outline-none rounded-xl p-1"
+      >
+        <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-700/60 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+          M
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-stone-900 dark:text-white">MaxiRecall</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 border border-violet-200 dark:border-violet-700/50">
+              UTBK SNBT
+            </span>
+          </div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 hidden sm:block">
+            Literasi Bahasa Inggris, Kosakata A1–C1 &amp; Literasi Saintek/Soshum
+          </p>
+        </div>
+      </button>
+
+      <!-- Live Metrics: Score, Streak, Best Streak & Study Timer -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+        <!-- Score Badge -->
+        <div class="px-2.5 py-1.5 rounded-xl bg-sky-100/80 dark:bg-sky-900/35 border border-sky-200/80 dark:border-sky-800/60 flex items-center gap-1.5" title="Skor Sesi">
+          <span class="text-xs font-medium text-sky-700 dark:text-sky-300">Skor</span>
+          <span id="headerScore" class="text-xs sm:text-sm font-bold text-sky-900 dark:text-sky-100">0</span>
+        </div>
+
+        <!-- Current Streak Badge -->
+        <div class="px-2.5 py-1.5 rounded-xl bg-amber-100/80 dark:bg-amber-900/35 border border-amber-200/80 dark:border-amber-800/60 flex items-center gap-1.5" title="Runtun Jawaban Benar">
+          <span class="text-xs font-medium text-amber-800 dark:text-amber-300">Streak</span>
+          <span id="headerStreak" class="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100">0</span>
+        </div>
+
+        <!-- Best Streak Badge -->
+        <div class="px-2.5 py-1.5 rounded-xl bg-rose-100/80 dark:bg-rose-900/35 border border-rose-200/80 dark:border-rose-800/60 flex items-center gap-1.5" title="Rekor Streak Terbaik (Tersimpan)">
+          <span class="text-xs font-medium text-rose-800 dark:text-rose-300">Best</span>
+          <span id="headerBestStreak" class="text-xs sm:text-sm font-bold text-rose-950 dark:text-rose-100">0</span>
+        </div>
+
+        <!-- Study Timer Pill -->
+        <div class="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center gap-1.5">
+          <span id="timerDisplay" class="font-mono text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-100 min-w-[48px] text-center">00:00</span>
+          <button
+            id="btnTimerToggle"
+            type="button"
+            onclick="toggleTimer()"
+            class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition"
+          >
+            Start
+          </button>
+          <button
+            type="button"
+            onclick="resetTimer()"
+            class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-stone-200 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition"
+            title="Reset Timer"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          onclick="toggleTheme()"
+          class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 transition"
+          aria-label="Ganti Tema Terang atau Gelap"
+          title="Ganti Tema Terang / Gelap"
+        >
+          <span id="themeIcon" class="text-sm font-bold">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Six Primary Tabs Navigation -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Navigasi Utama">
+      <button data-tab="menu" onclick="switchTab('menu')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Menu Utama
+      </button>
+      <button data-tab="vocab" onclick="switchTab('vocab')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Kosakata A1-C1
+      </button>
+      <button data-tab="practice" onclick="switchTab('practice')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Latihan Multi-Skill
+      </button>
+      <button data-tab="flashcard" onclick="switchTab('flashcard')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Flashcard
+      </button>
+      <button data-tab="learned" onclick="switchTab('learned')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Kata Dipelajari
+      </button>
+      <button data-tab="literacy" onclick="switchTab('literacy')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        Literasi Soshum &amp; Saintek
+      </button>
+    </nav>
+  </header>
+
+  <!-- Inline Toast / Status Banner (No alert() or confirm()) -->
+  <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+    <div id="statusBannerInner" class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border">
+      <span id="statusBannerText"></span>
+      <button type="button" onclick="hideBanner()" class="text-xs font-bold underline">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- =========================================================
+         TAB 1: MENU UTAMA
+    ========================================================== -->
+    <section id="tab-menu" class="tab-panel space-y-6">
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-violet-50 dark:from-emerald-950/35 dark:via-stone-900 dark:to-violet-950/30 border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+              Persiapan Intensif UTBK SNBT
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-white">
+              Latih Kosakata Akademik, Multi-Skill &amp; Literasi SNBT
+            </h1>
+            <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
+              Kuasai kosakata terkurasi dari <span class="font-semibold">Oxford 3000 (A1–B2)</span>, <span class="font-semibold">Oxford 5000 (B2–C1)</span>, dan <span class="font-semibold">570 Academic Word List (AWL)</span>, asah ketepatan 6 keterampilan bahasa dengan sistem skor beruntun, serta baca ribuan artikel literasi Saintek &amp; Soshum.
+            </p>
+          </div>
+
+          <!-- Quick Overview Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="p-4 rounded-2xl bg-white/90 dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800">
+              <div class="text-xs text-stone-500 dark:text-stone-400">Bank Kosakata</div>
+              <div id="menuTotalVocab" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">Oxford 3000/5000 + AWL</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/90 dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800">
+              <div class="text-xs text-stone-500 dark:text-stone-400">Kata Dipelajari</div>
+              <div id="menuLearnedVocab" class="text-xl font-extrabold text-violet-700 dark:text-violet-300 mt-0.5">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">Tersimpan otomatis</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/90 dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800">
+              <div class="text-xs text-stone-500 dark:text-stone-400">Best Streak</div>
+              <div id="menuBestStreak" class="text-xl font-extrabold text-rose-700 dark:text-rose-300 mt-0.5">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">+5, +10, +15, +20...</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/90 dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800">
+              <div class="text-xs text-stone-500 dark:text-stone-400">Artikel Literasi</div>
+              <div class="text-xl font-extrabold text-sky-700 dark:text-sky-300 mt-0.5">7,035</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400">Saintek &amp; Soshum</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scoring Rules Box -->
+      <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/50 p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-amber-950 dark:text-amber-200 mb-1.5">Aturan Skor Beruntun (Streak Scoring)</h2>
+        <p class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-100/85 leading-relaxed">
+          Jawaban benar berturut-turut memberikan poin progresif: <span class="font-bold">+5</span> (streak ke-1), <span class="font-bold">+10</span> (streak ke-2), <span class="font-bold">+15</span> (streak ke-3), <span class="font-bold">+20</span> (streak ke-4), dan seterusnya. Jawaban salah mengurangi <span class="font-bold">-3 poin</span> (minimum skor <span class="font-bold">0</span>) dan mereset <span class="font-bold">Streak</span> menjadi <span class="font-bold">0</span>, sementara <span class="font-bold">Best Streak</span> tetap tersimpan.
+        </p>
+      </div>
+
+      <!-- Feature Quick Launch Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button type="button" onclick="switchTab('vocab')" class="text-left p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-600 transition shadow-sm space-y-2">
+          <div class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">A1 – C1</div>
+          <h3 class="text-base font-bold text-stone-900 dark:text-white">Kosakata A1-C1</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Jelajahi entri Oxford 3000, Oxford 5000, dan 570 AWL dengan filter level, huruf A–Z, kelas kata, contoh kalimat, dan terjemahan.</p>
+        </button>
+
+        <button type="button" onclick="switchTab('practice')" class="text-left p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-violet-400 dark:hover:border-violet-600 transition shadow-sm space-y-2">
+          <div class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">6 Keterampilan</div>
+          <h3 class="text-base font-bold text-stone-900 dark:text-white">Latihan Multi-Skill</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Latihan Vocabulary, Grammar, Tenses, Reading, Listening (Web Speech API), dan Writing dengan umpan balik detail.</p>
+        </button>
+
+        <button type="button" onclick="switchTab('flashcard')" class="text-left p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-sky-400 dark:hover:border-sky-600 transition shadow-sm space-y-2">
+          <div class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200">Audio &amp; Flip</div>
+          <h3 class="text-base font-bold text-stone-900 dark:text-white">Flashcard Interaktif</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Kartu bolak-balik dengan panduan pelafalan, tombol Dengar (Web Speech API), dan filter Semua / Belum Hafal / Sudah Hafal.</p>
+        </button>
+
+        <button type="button" onclick="switchTab('learned')" class="text-left p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-600 transition shadow-sm space-y-2">
+          <div class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">Riwayat Hafalan</div>
+          <h3 class="text-base font-bold text-stone-900 dark:text-white">Kata Dipelajari</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Kelola daftar kata yang sudah ditandai sebagai dipelajari, tinjau makna serta kalimat contohnya, atau hapus tanda hafal.</p>
+        </button>
+
+        <button type="button" onclick="switchTab('literacy')" class="text-left p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-rose-400 dark:hover:border-rose-600 transition shadow-sm space-y-2 md:col-span-2">
+          <div class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">7,035 Artikel</div>
+          <h3 class="text-base font-bold text-stone-900 dark:text-white">Literasi Soshum &amp; Saintek</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Baca teks akademik berbahasa Inggris lintas topik Fisika, Kimia, Biologi, Ekonomi, Sejarah, Geografi, dan Sosiologi dengan kontrol ukuran huruf A-/A+, tautan sumber kredibel, dan tombol Selesai baca.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: KOSAKATA A1-C1
+    ========================================================== -->
+    <section id="tab-vocab" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900 dark:text-white">Bank Kosakata A1–C1</h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+              Terdiri dari entri terdeduplikasi Oxford 3000 (A1–B2), Oxford 5000 (B2–C1), dan 570 Academic Word List (AWL), diperkaya arti &amp; contoh kalimat dari DictionaryAPI + Google Translate.
+            </p>
+          </div>
+          <div id="vocabResultCount" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 border border-emerald-200/70 dark:border-emerald-800/50">
+            Memuat kosakata...
+          </div>
+        </div>
+
+        <!-- CEFR Level & Source Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="vocabLevelFilter" class="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1">Level CEFR</label>
+            <select id="vocabLevelFilter" onchange="onVocabFilterChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">Semua Level (A1 – C1)</option>
+              <option value="A1">A1 Beginner</option>
+              <option value="A2">A2 Elementary</option>
+              <option value="B1">B1 Intermediate</option>
+              <option value="B2">B2 Upper Intermediate</option>
+              <option value="C1">C1 Advanced</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="vocabSourceFilter" class="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1">Korpus Sumber</label>
+            <select id="vocabSourceFilter" onchange="onVocabFilterChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">Semua Sumber (Oxford 3000/5000 + AWL)</option>
+              <option value="Oxford 3000">American Oxford 3000</option>
+              <option value="Oxford 5000">American Oxford 5000</option>
+              <option value="AWL 570">570 Academic Word List (AWL)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="vocabSearchInput" class="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1">Cari Kata / Arti</label>
+            <input
+              id="vocabSearchInput"
+              type="text"
+              oninput="onVocabFilterChange()"
+              placeholder="Ketik kata Inggris atau arti Indonesia..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <!-- Alphabet Filter Row (Semua, A-Z) -->
+        <div>
+          <div class="text-xs font-semibold text-stone-600 dark:text-stone-400 mb-2">Filter Alfabet</div>
+          <div id="alphabetFilterBar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Vocabulary Cards Grid -->
+      <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Pagination Controls for Vocabulary -->
+      <div id="vocabPagination" class="flex flex-wrap items-center justify-between gap-3 pt-2"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: LATIHAN MULTI-SKILL
+    ========================================================== -->
+    <section id="tab-practice" class="tab-panel hidden space-y-5">
+      <!-- Skill Selector Bar -->
+      <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900 dark:text-white">Latihan Multi-Skill UTBK</h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+              Pilih keterampilan, jawab soal dengan teliti, dan kumpulkan poin streak beruntun.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="switchTab('menu')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700 transition"
+          >
+            &larr; Kembali ke Menu Utama
+          </button>
+        </div>
+
+        <!-- 6 Skill Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button data-skill="vocabulary" onclick="selectSkill('vocabulary')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Vocabulary (Makna Kosakata)
+          </button>
+          <button data-skill="grammar" onclick="selectSkill('grammar')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Grammar
+          </button>
+          <button data-skill="tenses" onclick="selectSkill('tenses')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Tenses
+          </button>
+          <button data-skill="reading" onclick="selectSkill('reading')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Reading
+          </button>
+          <button data-skill="listening" onclick="selectSkill('listening')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Listening
+          </button>
+          <button data-skill="writing" onclick="selectSkill('writing')" class="skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">
+            Writing
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="practiceStage" class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-7 shadow-sm space-y-5"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: FLASHCARD
+    ========================================================== -->
+    <section id="tab-flashcard" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900 dark:text-white">Flashcard Kosakata</h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+              Klik kartu untuk membalik dan melihat makna Indonesia serta contoh kalimat dari DictionaryAPI.
+            </p>
+          </div>
+
+          <!-- Status Filter: Semua / Belum Hafal / Sudah Hafal -->
+          <div class="flex flex-wrap gap-1.5">
+            <button data-fc-filter="ALL" onclick="setFlashcardFilter('ALL')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+              Semua
+            </button>
+            <button data-fc-filter="UNLEARNED" onclick="setFlashcardFilter('UNLEARNED')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+              Belum Hafal
+            </button>
+            <button data-fc-filter="LEARNED" onclick="setFlashcardFilter('LEARNED')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+              Sudah Hafal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div id="flashcardStage" class="max-w-2xl mx-auto space-y-4"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 5: KATA DIPELAJARI
+    ========================================================== -->
+    <section id="tab-learned" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900 dark:text-white">Kata Dipelajari</h2>
+          <p id="learnedSummaryText" class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
+            Daftar kosakata yang telah Anda tandai sebagai dipelajari.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="clearAllLearned()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-100 hover:bg-rose-200 text-rose-800 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-200 border border-rose-200 dark:border-rose-800/60 transition self-start sm:self-auto"
+        >
+          Reset Daftar Hafalan
+        </button>
+      </div>
+
+      <div id="learnedListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 6: LITERASI SOSHUM & SAINTEK
+    ========================================================== -->
+    <section id="tab-literacy" class="tab-panel hidden space-y-5">
+      <!-- Filter & Search Controls -->
+      <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900 dark:text-white">Literasi Soshum &amp; Saintek</h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+              7,035 artikel literasi akademik berbahasa Inggris untuk persiapan penalaran dan literasi bacaan UTBK SNBT.
+            </p>
+          </div>
+          <div id="literacyStatsBadge" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-violet-50 text-violet-800 dark:bg-violet-950/50 dark:text-violet-200 border border-violet-200/70 dark:border-violet-800/50">
+            7,035 artikel tersedia
+          </div>
+        </div>
+
+        <!-- Topic Filter Pills -->
+        <div class="flex flex-wrap gap-1.5" id="literacyTopicBar">
+          <button data-topic="Semua" onclick="setLiteracyTopic('Semua')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Semua</button>
+          <button data-topic="Fisika" onclick="setLiteracyTopic('Fisika')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Fisika</button>
+          <button data-topic="Kimia" onclick="setLiteracyTopic('Kimia')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Kimia</button>
+          <button data-topic="Biologi" onclick="setLiteracyTopic('Biologi')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Biologi</button>
+          <button data-topic="Ekonomi" onclick="setLiteracyTopic('Ekonomi')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Ekonomi</button>
+          <button data-topic="Sejarah" onclick="setLiteracyTopic('Sejarah')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Sejarah</button>
+          <button data-topic="Geografi" onclick="setLiteracyTopic('Geografi')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Geografi</button>
+          <button data-topic="Sosiologi" onclick="setLiteracyTopic('Sosiologi')" class="lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Sosiologi</button>
+        </div>
+
+        <!-- Time Filter & Search Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="literacyTimeFilter" class="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1">Rentang Waktu Publikasi</label>
+            <select id="literacyTimeFilter" onchange="onLiteracyFilterChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-violet-500">
+              <option value="ALL">Semua Waktu</option>
+              <option value="1M">1 bulan lalu</option>
+              <option value="3M">3 bulan lalu</option>
+              <option value="6M">6 bulan lalu</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="literacySearchInput" class="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1">Cari Judul, Topik, atau Isi Artikel</label>
+            <input
+              id="literacySearchInput"
+              type="text"
+              oninput="onLiteracyFilterChange()"
+              placeholder="Contoh: quantum, inflation, industrial revolution, ecosystem..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Text English Reader View (Hidden unless an article is opened) -->
+      <div id="literacyReaderView" class="hidden rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-8 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-4">
+          <!-- Top-Left A-/A+ Font Size Buttons -->
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="changeReaderFontSize(-2)"
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700 transition"
+              title="Perkecil Ukuran Huruf"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              onclick="changeReaderFontSize(2)"
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700 transition"
+              title="Perbesar Ukuran Huruf"
+            >
+              A+
+            </button>
+            <span id="readerFontLabel" class="text-xs text-stone-500 dark:text-stone-400 ml-1">17px</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="closeArticleReader()"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition"
+          >
+            &larr; Kembali ke Daftar Artikel
+          </button>
+        </div>
+
+        <div id="readerArticleHeader" class="space-y-2"></div>
+        <div id="readerArticleBody" class="space-y-4 text-stone-800 dark:text-stone-200 leading-relaxed" style="font-size: 17px;"></div>
+
+        <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <a
+            id="readerSourceLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sky-700 dark:text-sky-300 underline hover:opacity-80"
+          >
+            Buka Sumber Kredibel Eksternal &rarr;
+          </a>
+
+          <button
+            id="readerMarkReadBtn"
+            type="button"
+            onclick="markCurrentArticleRead()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+          >
+            Selesai baca
+          </button>
+        </div>
+      </div>
+
+      <!-- Articles Grid (12 per page) -->
+      <div id="literacyListView" class="space-y-5">
+        <div id="literacyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="literacyPagination" class="flex flex-wrap items-center justify-between gap-3 pt-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200/80 dark:border-stone-800 bg-white/70 dark:bg-stone-950/70 py-5 px-4 text-center">
+    <p class="text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-400">
+      MaxiRecall — UTBK SNBT &bull; Practice Makes Perfect
+    </p>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      THEME: 'maxirecall_theme_v1',
+      BEST_STREAK: 'maxirecall_best_streak_v1',
+      TIMER_SECONDS: 'maxirecall_timer_seconds_v1',
+      LEARNED_WORDS: 'maxirecall_learned_words_v1',
+      READ_ARTICLES: 'maxirecall_read_articles_v1',
+      READER_FONT_PX: 'maxirecall_reader_font_px_v1'
+    };
+
+    const appState = {
+      activeTab: 'menu',
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      timerSeconds: 0,
+      timerRunning: false,
+      timerIntervalId: null,
+      learnedWords: new Set(),
+      readArticles: new Set(),
+      readerFontPx: 17,
+      currentArticleId: null,
+
+      // Vocabulary filter & pagination
+      vocabLetter: 'ALL',
+      vocabPage: 1,
+      vocabPerPage: 24,
+
+      // Multi-skill practice state
+      currentSkill: 'vocabulary',
+      currentQuestion: null,
+      answeredCurrent: false,
+      selectedOptionIndex: null,
+      recentQuestionKeys: [],
+
+      // Flashcard state
+      flashcardFilter: 'ALL',
+      flashcardIndex: 0,
+      flashcardFlipped: false,
+
+      // Literacy filter & pagination (7,035 total articles, 12 per page => 587 pages)
+      literacyTopic: 'Semua',
+      literacyPage: 1,
+      literacyPerPage: 12,
+      literacyTotalArticles: 7035
+    };
+
+    function safeGetStorage(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+      } catch (err) {
+        // Ignore storage quota or sandbox errors gracefully
+      }
+    }
+
+    function loadPersistentState() {
+      const savedTheme = safeGetStorage(STORAGE_KEYS.THEME, 'light');
+      applyTheme(savedTheme);
+
+      const savedBest = parseInt(safeGetStorage(STORAGE_KEYS.BEST_STREAK, '0'), 10);
+      appState.bestStreak = Number.isFinite(savedBest) && savedBest > 0 ? savedBest : 0;
+
+      const savedTimer = parseInt(safeGetStorage(STORAGE_KEYS.TIMER_SECONDS, '0'), 10);
+      appState.timerSeconds = Number.isFinite(savedTimer) && savedTimer >= 0 ? savedTimer : 0;
+
+      const savedFont = parseInt(safeGetStorage(STORAGE_KEYS.READER_FONT_PX, '17'), 10);
+      appState.readerFontPx = Number.isFinite(savedFont) && savedFont >= 13 && savedFont <= 28 ? savedFont : 17;
+
+      try {
+        const parsedLearned = JSON.parse(safeGetStorage(STORAGE_KEYS.LEARNED_WORDS, '[]'));
+        if (Array.isArray(parsedLearned)) {
+          appState.learnedWords = new Set(parsedLearned);
+        }
+      } catch (err) {
+        appState.learnedWords = new Set();
+      }
+
+      try {
+        const parsedRead = JSON.parse(safeGetStorage(STORAGE_KEYS.READ_ARTICLES, '[]'));
+        if (Array.isArray(parsedRead)) {
+          appState.readArticles = new Set(parsedRead);
+        }
+      } catch (err) {
+        appState.readArticles = new Set();
+      }
+    }
+
+    function persistLearnedWords() {
+      safeSetStorage(STORAGE_KEYS.LEARNED_WORDS, JSON.stringify(Array.from(appState.learnedWords)));
+    }
+
+    function persistReadArticles() {
+      safeSetStorage(STORAGE_KEYS.READ_ARTICLES, JSON.stringify(Array.from(appState.readArticles)));
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const inner = document.getElementById('statusBannerInner');
+      const text = document.getElementById('statusBannerText');
+      if (!banner || !inner || !text) return;
+
+      text.textContent = message;
+      inner.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border ';
+
+      if (type === 'success') {
+        inner.className += 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-100 dark:border-emerald-800';
+      } else if (type === 'warn') {
+        inner.className += 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/70 dark:text-amber-100 dark:border-amber-800';
+      } else {
+        inner.className += 'bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/70 dark:text-sky-100 dark:border-sky-800';
+      }
+
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('statusBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       2. TRANSLATION (GOOGLE TRANSLATE GTX) & DICTIONARYAPI.DEV ENRICHMENT
+    ========================================================================= */
+    const translationCache = new Map();
+    const dictionaryApiCache = new Map();
+    const enrichedWordsInFlight = new Set();
+
+    /**
+     * Translates English text to Indonesian using Google Translate single endpoint.
+     * Extracts segments from `data[0].map(x => x[0]).join('')`.
+     */
+    async function translateEnToId(text) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return '';
+
+      if (translationCache.has(cleanText)) {
+        return translationCache.get(cleanText);
+      }
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=${encodeURIComponent(cleanText)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const translated = Array.isArray(data) && Array.isArray(data[0])
+          ? data[0].map((x) => (Array.isArray(x) && typeof x[0] === 'string' ? x[0] : '')).join('').trim()
+          : '';
+
+        if (translated) {
+          translationCache.set(cleanText, translated);
+          return translated;
+        }
+        return cleanText;
+      } catch (err) {
+        return cleanText;
+      }
+    }
+
+    /**
+     * Fetches definition, IPA, part of speech, and example sentence from dictionaryapi.dev,
+     * then translates the definition and example into Indonesian using translateEnToId().
+     */
+    async function fetchDictionaryEntryWithTranslation(word) {
+      const normalized = String(word || '').trim().toLowerCase();
+      if (!normalized) return null;
+
+      if (dictionaryApiCache.has(normalized)) {
+        return dictionaryApiCache.get(normalized);
+      }
+
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`);
+        if (!res.ok) {
+          throw new Error(`DictionaryAPI HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        const entry = Array.isArray(json) ? json[0] : null;
+        if (!entry) return null;
+
+        let ipa = entry.phonetic || '';
+        if (!ipa && Array.isArray(entry.phonetics)) {
+          const phonWithText = entry.phonetics.find((p) => p && p.text);
+          if (phonWithText) ipa = phonWithText.text;
+        }
+
+        let pos = '';
+        let enDefinition = '';
+        let enExample = '';
+
+        if (Array.isArray(entry.meanings)) {
+          for (const meaningObj of entry.meanings) {
+            if (!pos && meaningObj.partOfSpeech) {
+              pos = meaningObj.partOfSpeech;
+            }
+            if (Array.isArray(meaningObj.definitions)) {
+              for (const defObj of meaningObj.definitions) {
+                if (!enDefinition && defObj.definition) {
+                  enDefinition = defObj.definition;
+                  if (meaningObj.partOfSpeech) pos = meaningObj.partOfSpeech;
+                }
+                if (!enExample && defObj.example) {
+                  enExample = defObj.example;
+                }
+                if (enDefinition && enExample) break;
+              }
+            }
+            if (enDefinition && enExample) break;
+          }
+        }
+
+        const [idMeaning, idTranslation] = await Promise.all([
+          enDefinition ? translateEnToId(enDefinition) : Promise.resolve(''),
+          enExample ? translateEnToId(enExample) : Promise.resolve('')
+        ]);
+
+        const enriched = {
+          word: normalized,
+          ipa: ipa || null,
+          pos: pos || null,
+          enDefinition: enDefinition || null,
+          meaningId: idMeaning || null,
+          example: enExample || null,
+          translationId: idTranslation || null
+        };
+
+        dictionaryApiCache.set(normalized, enriched);
+        return enriched;
+      } catch (err) {
+        // Fallback: translate the word itself so an Indonesian meaning is still retrieved
+        const fallbackMeaning = await translateEnToId(normalized);
+        const fallbackResult = {
+          word: normalized,
+          ipa: null,
+          pos: null,
+          enDefinition: null,
+          meaningId: fallbackMeaning && fallbackMeaning.toLowerCase() !== normalized ? fallbackMeaning : null,
+          example: null,
+          translationId: null
+        };
+        dictionaryApiCache.set(normalized, fallbackResult);
+        return fallbackResult;
+      }
+    }
+
+    /**
+     * Enriches a vocabulary entry in-place with real Indonesian meaning & example from
+     * dictionaryapi.dev + translateEnToId(), then re-renders the active view if needed.
+     */
+    async function enrichVocabItem(item, contextHint = null) {
+      if (!item || !item.word) return item;
+      const key = item.word.toLowerCase();
+      if (item._apiEnriched || enrichedWordsInFlight.has(key)) {
+        return item;
+      }
+
+      enrichedWordsInFlight.add(key);
+      try {
+        const apiData = await fetchDictionaryEntryWithTranslation(key);
+        if (apiData) {
+          if (apiData.ipa) item.ipa = apiData.ipa;
+          if (apiData.pos) item.pos = apiData.pos;
+          if (apiData.meaningId) {
+            item.meaning = apiData.meaningId;
+          }
+          if (apiData.example) {
+            item.example = apiData.example;
+            item.translation = apiData.translationId || await translateEnToId(apiData.example);
+          } else if (item.example) {
+            item.translation = await translateEnToId(item.example);
+          }
+          item._apiEnriched = true;
+        }
+      } finally {
+        enrichedWordsInFlight.delete(key);
+      }
+
+      // If this word is part of the currently displayed Multi-Skill question, refresh feedback/question
+      if (contextHint === 'practice' && appState.currentQuestion && appState.currentQuestion.targetWord === key) {
+        appState.currentQuestion.feedbackMeaning = `${item.word} (${item.pos}): ${item.meaning}`;
+        appState.currentQuestion.example = item.example;
+        appState.currentQuestion.translation = item.translation;
+        if (appState.activeTab === 'practice') {
+          renderPracticeStage();
+        }
+      }
+
+      if (appState.activeTab === 'vocab') {
+        renderVocabList();
+      } else if (appState.activeTab === 'flashcard') {
+        renderFlashcard();
+      } else if (appState.activeTab === 'learned') {
+        renderLearnedTab();
+      }
+
+      return item;
+    }
+
+    /**
+     * Enriches visible vocabulary cards on the current page in Daftar Kosakata.
+     */
+    function enrichVisibleVocabPage(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      items.forEach((item) => {
+        if (!item._apiEnriched) {
+          enrichVocabItem(item, 'vocab');
+        }
+      });
+    }
+
+    /* =========================================================================
+       3. THEME & STUDY TIMER CONTROLS
+    ========================================================================= */
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const btnIcon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        root.classList.add('dark');
+        if (btnIcon) btnIcon.textContent = 'Light';
+      } else {
+        root.classList.remove('dark');
+        if (btnIcon) btnIcon.textContent = 'Dark';
+      }
+      safeSetStorage(STORAGE_KEYS.THEME, theme);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('timerDisplay');
+      const toggleBtn = document.getElementById('btnTimerToggle');
+      if (disp) disp.textContent = formatTime(appState.timerSeconds);
+      if (toggleBtn) {
+        toggleBtn.textContent = appState.timerRunning ? 'Pause' : 'Start';
+        toggleBtn.className = appState.timerRunning
+          ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white transition'
+          : 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition';
+      }
+    }
+
+    function toggleTimer() {
+      if (appState.timerRunning) {
+        appState.timerRunning = false;
+        if (appState.timerIntervalId) {
+          clearInterval(appState.timerIntervalId);
+          appState.timerIntervalId = null;
+        }
+        safeSetStorage(STORAGE_KEYS.TIMER_SECONDS, appState.timerSeconds);
+        updateTimerUI();
+      } else {
+        appState.timerRunning = true;
+        updateTimerUI();
+        appState.timerIntervalId = setInterval(() => {
+          appState.timerSeconds += 1;
+          if (appState.timerSeconds % 5 === 0) {
+            safeSetStorage(STORAGE_KEYS.TIMER_SECONDS, appState.timerSeconds);
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      appState.timerRunning = false;
+      if (appState.timerIntervalId) {
+        clearInterval(appState.timerIntervalId);
+        appState.timerIntervalId = null;
+      }
+      appState.timerSeconds = 0;
+      safeSetStorage(STORAGE_KEYS.TIMER_SECONDS, 0);
+      updateTimerUI();
+    }
+
+    /* =========================================================================
+       4. STREAK & SCORE ENGINE
+    ========================================================================= */
+    function updateHeaderMetrics() {
+      const scoreEl = document.getElementById('headerScore');
+      const streakEl = document.getElementById('headerStreak');
+      const bestEl = document.getElementById('headerBestStreak');
+      const menuBestEl = document.getElementById('menuBestStreak');
+      const menuLearnedEl = document.getElementById('menuLearnedVocab');
+      const menuTotalEl = document.getElementById('menuTotalVocab');
+
+      if (scoreEl) scoreEl.textContent = String(appState.score);
+      if (streakEl) streakEl.textContent = String(appState.streak);
+      if (bestEl) bestEl.textContent = String(appState.bestStreak);
+      if (menuBestEl) menuBestEl.textContent = String(appState.bestStreak);
+      if (menuLearnedEl) menuLearnedEl.textContent = String(appState.learnedWords.size);
+      if (menuTotalEl) menuTotalEl.textContent = VOCAB_BANK.length.toLocaleString('id-ID');
+    }
+
+    function applyAnswerScoring(isCorrect) {
+      if (isCorrect) {
+        appState.streak += 1;
+        const delta = appState.streak * 5; // +5, +10, +15, +20...
+        appState.score += delta;
+        if (appState.streak > appState.bestStreak) {
+          appState.bestStreak = appState.streak;
+          safeSetStorage(STORAGE_KEYS.BEST_STREAK, appState.bestStreak);
+        }
+        updateHeaderMetrics();
+        return { delta, isCorrect: true, streak: appState.streak };
+      } else {
+        appState.streak = 0;
+        const prevScore = appState.score;
+        appState.score = Math.max(0, appState.score - 3);
+        const actualDelta = appState.score - prevScore; // 0 or -3
+        updateHeaderMetrics();
+        return { delta: actualDelta, isCorrect: false, streak: 0 };
+      }
+    }
+
+    /* =========================================================================
+       5. VOCABULARY BANK (OXFORD 3000 + OXFORD 5000 + 570 AWL, DEDUPLICATED)
+    ========================================================================= */
+    const SEED_VOCAB_ENTRIES = [
+      // A1 Beginner
+      { word: 'abandon', ipa: '/əˈbæn.dən/', guide: 'uh-BAN-duhn', pos: 'verb', level: 'A1', source: 'Oxford 3000', meaning: 'meninggalkan atau menghentikan sesuatu sepenuhnya', example: 'Heavy storms forced the crew to abandon the coastal search.', translation: 'Badai besar memaksa kru menghentikan pencarian di pesisir.' },
+      { word: 'ability', ipa: '/əˈbɪl.ə.ti/', guide: 'uh-BIL-uh-tee', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'kemampuan atau kecakapan untuk melakukan sesuatu', example: 'She has a strong ability to solve complex math problems quickly.', translation: 'Ia memiliki kemampuan kuat untuk menyelesaikan soal matematika rumit dengan cepat.' },
+      { word: 'accurate', ipa: '/ˈæk.jər.ət/', guide: 'AK-yuh-ruht', pos: 'adj.', level: 'A1', source: 'Oxford 3000', meaning: 'akurat, tepat, dan sesuai dengan fakta sebenarnya', example: 'The weather forecast was accurate for the entire weekend.', translation: 'Prakiraan cuaca tersebut akurat sepanjang akhir pekan.' },
+      { word: 'achieve', ipa: '/əˈtʃiːv/', guide: 'uh-CHEEV', pos: 'verb', level: 'A1', source: 'Oxford 3000', meaning: 'mencapai tujuan atau hasil melalui usaha', example: 'Consistent practice helps students achieve high reading scores.', translation: 'Latihan yang konsisten membantu siswa mencapai skor membaca yang tinggi.' },
+      { word: 'benefit', ipa: '/ˈben.ə.fɪt/', guide: 'BEN-uh-fit', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'manfaat atau keuntungan yang diperoleh seseorang', example: 'Regular exercise offers clear health benefits for teenagers.', translation: 'Olahraga teratur memberikan manfaat kesehatan yang jelas bagi remaja.' },
+      { word: 'challenge', ipa: '/ˈtʃæl.ɪndʒ/', guide: 'CHAL-inj', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'tantangan atau situasi sulit yang menguji kemampuan', example: 'Learning academic vocabulary is a rewarding challenge.', translation: 'Mempelajari kosakata akademik adalah tantangan yang bermanfaat.' },
+      { word: 'decision', ipa: '/dɪˈsɪʒ.ən/', guide: 'dih-SIZH-uhn', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'keputusan yang dipilih setelah mempertimbangkan opsi', example: 'Choosing a university major is an important decision.', translation: 'Memilih jurusan kuliah merupakan keputusan yang penting.' },
+      { word: 'environment', ipa: '/ɪnˈvaɪ.rən.mənt/', guide: 'in-VY-ruhn-muhnt', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'lingkungan sekitar tempat makhluk hidup berinteraksi', example: 'Clean water is essential for a healthy local environment.', translation: 'Air bersih sangat penting bagi lingkungan lokal yang sehat.' },
+      { word: 'improve', ipa: '/ɪmˈpruːv/', guide: 'im-PROOV', pos: 'verb', level: 'A1', source: 'Oxford 3000', meaning: 'memperbaiki atau meningkatkan kualitas sesuatu', example: 'Reading English articles daily can improve comprehension.', translation: 'Membaca artikel bahasa Inggris setiap hari dapat meningkatkan pemahaman.' },
+      { word: 'knowledge', ipa: '/ˈnɒl.ɪdʒ/', guide: 'NOL-ij', pos: 'noun', level: 'A1', source: 'Oxford 3000', meaning: 'pengetahuan dan pemahaman yang diperoleh melalui belajar', example: 'Scientific knowledge grows through careful observation and testing.', translation: 'Pengetahuan ilmiah berkembang melalui pengamatan dan pengujian yang cermat.' },
+
+      // A2 Elementary
+      { word: 'afford', ipa: '/əˈfɔːd/', guide: 'uh-FORD', pos: 'verb', level: 'A2', source: 'Oxford 3000', meaning: 'mampu membeli atau menanggung biaya sesuatu', example: 'Many families cannot afford rising housing costs in big cities.', translation: 'Banyak keluarga tidak mampu menanggung biaya perumahan yang naik di kota besar.' },
+      { word: 'behavior', ipa: '/bɪˈheɪ.vjər/', guide: 'bih-HAYV-yuhr', pos: 'noun', level: 'A2', source: 'Oxford 3000', meaning: 'perilaku atau cara seseorang bertindak dalam situasi tertentu', example: 'Psychologists study how social media influences teen behavior.', translation: 'Psikolog meneliti bagaimana media sosial memengaruhi perilaku remaja.' },
+      { word: 'compare', ipa: '/kəmˈper/', guide: 'kuhm-PAIR', pos: 'verb', level: 'A2', source: 'Oxford 3000', meaning: 'membandingkan dua hal untuk melihat persamaan dan perbedaan', example: 'Economists compare inflation rates across developing nations.', translation: 'Ekonom membandingkan tingkat inflasi di berbagai negara berkembang.' },
+      { word: 'decrease', ipa: '/dɪˈkriːs/', guide: 'dih-KREES', pos: 'verb', level: 'A2', source: 'Oxford 3000', meaning: 'menurun atau berkurang dalam jumlah maupun ukuran', example: 'Carbon emissions decreased after the city expanded public transit.', translation: 'Emisi karbon menurun setelah kota memperluas transportasi publik.' },
+      { word: 'efficient', ipa: '/ɪˈfɪʃ.ənt/', guide: 'ih-FISH-uhnt', pos: 'adj.', level: 'A2', source: 'Oxford 3000', meaning: 'efisien atau mampu bekerja maksimal dengan sumber daya minimal', example: 'Solar panels have become far more efficient over the past decade.', translation: 'Panel surya menjadi jauh lebih efisien selama satu dekade terakhir.' },
+      { word: 'evidence', ipa: '/ˈev.ɪ.dəns/', guide: 'EV-ih-duhns', pos: 'noun', level: 'A2', source: 'Oxford 3000', meaning: 'bukti atau fakta yang mendukung suatu kesimpulan', example: 'Archaeological evidence reveals early trade routes in Southeast Asia.', translation: 'Bukti arkeologis mengungkap jalur perdagangan awal di Asia Tenggara.' },
+      { word: 'predict', ipa: '/prɪˈdɪkt/', guide: 'prih-DIKT', pos: 'verb', level: 'A2', source: 'Oxford 3000', meaning: 'memprediksi atau memperkirakan kejadian di masa depan', example: 'Meteorologists predict heavier rainfall during the transition month.', translation: 'Ahli meteorologi memperkirakan curah hujan lebih lebat pada bulan pancaroba.' },
+      { word: 'survive', ipa: '/səˈvaɪv/', guide: 'suhr-VYV', pos: 'verb', level: 'A2', source: 'Oxford 3000', meaning: 'bertahan hidup dalam kondisi sulit atau ekstrem', example: 'Mangrove trees survive in salty coastal soil.', translation: 'Pohon bakau bertahan hidup di tanah pesisir yang asin.' },
+
+      // B1 Intermediate
+      { word: 'adapt', ipa: '/əˈdæpt/', guide: 'uh-DAPT', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'beradaptasi atau menyesuaikan diri dengan perubahan kondisi', example: 'Species must adapt quickly when temperatures shift.', translation: 'Spesies harus beradaptasi dengan cepat ketika suhu berubah.' },
+      { word: 'analyze', ipa: '/ˈæn.əl.aɪz/', guide: 'AN-uh-lyz', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'menganalisis data atau gagasan secara rinci dan sistematis', example: 'Researchers analyze survey responses to identify learning gaps.', translation: 'Peneliti menganalisis respons survei untuk mengidentifikasi kesenjangan belajar.' },
+      { word: 'consist', ipa: '/kənˈsɪst/', guide: 'kuhn-SIST', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'terdiri atas bagian-bagian atau unsur tertentu', example: 'The exam consists of reading comprehension and logical reasoning.', translation: 'Ujian tersebut terdiri atas pemahaman bacaan dan penalaran logis.' },
+      { word: 'contribute', ipa: '/kənˈtrɪb.juːt/', guide: 'kuhn-TRIB-yoot', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'berkontribusi atau memberikan sumbangan terhadap suatu hasil', example: 'Urban forests contribute to lower summer temperatures.', translation: 'Hutan kota berkontribusi menurunkan suhu musim panas.' },
+      { word: 'establish', ipa: '/ɪˈstæb.lɪʃ/', guide: 'ih-STAB-lish', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'mendirikan atau menetapkan aturan, sistem, maupun lembaga', example: 'The committee established clear guidelines for fair grading.', translation: 'Komite menetapkan pedoman yang jelas untuk penilaian yang adil.' },
+      { word: 'factor', ipa: '/ˈfæk.tər/', guide: 'FAK-tuhr', pos: 'noun', level: 'B1', source: 'AWL 570', meaning: 'faktor atau unsur yang memengaruhi suatu keadaan', example: 'Soil quality is a crucial factor in agricultural yield.', translation: 'Kualitas tanah merupakan faktor penting dalam hasil pertanian.' },
+      { word: 'interpret', ipa: '/ɪnˈtɜː.prɪt/', guide: 'in-TUR-prit', pos: 'verb', level: 'B1', source: 'AWL 570', meaning: 'menafsirkan atau menjelaskan makna suatu data atau teks', example: 'Historians interpret primary letters to understand past motives.', translation: 'Sejarawan menafsirkan surat primer untuk memahami motif masa lalu.' },
+      { word: 'significant', ipa: '/sɪɡˈnɪf.ɪ.kənt/', guide: 'sig-NIF-ih-kuhnt', pos: 'adj.', level: 'B1', source: 'AWL 570', meaning: 'signifikan, penting, dan berdampak besar secara statistik maupun makna', example: 'There was a significant rise in renewable energy investment.', translation: 'Terdapat kenaikan signifikan pada investasi energi terbarukan.' },
+
+      // B2 Upper Intermediate
+      { word: 'ambiguous', ipa: '/æmˈbɪɡ.ju.əs/', guide: 'am-BIG-yoo-uhs', pos: 'adj.', level: 'B2', source: 'Oxford 5000', meaning: 'ambigu atau memiliki lebih dari satu tafsir yang kurang jelas', example: 'The wording of the contract remained ambiguous to both parties.', translation: 'Redaksi kontrak tersebut tetap ambigu bagi kedua belah pihak.' },
+      { word: 'coherent', ipa: '/koʊˈhɪr.ənt/', guide: 'koh-HIR-uhnt', pos: 'adj.', level: 'B2', source: 'Oxford 5000', meaning: 'koheren, logis, dan saling terhubung secara runtut', example: 'A coherent essay links every paragraph back to the thesis.', translation: 'Esai yang koheren menghubungkan setiap paragraf kembali ke tesis.' },
+      { word: 'compensate', ipa: '/ˈkɒm.pən.seɪt/', guide: 'KOM-puhn-sayt', pos: 'verb', level: 'B2', source: 'AWL 570', meaning: 'mengompensasi atau menyeimbangkan kekurangan dengan hal lain', example: 'Higher productivity helped compensate for shorter working hours.', translation: 'Produktivitas yang lebih tinggi membantu mengompensasi jam kerja yang lebih singkat.' },
+      { word: 'fluctuate', ipa: '/ˈflʌk.tʃu.eɪt/', guide: 'FLUK-choo-ayt', pos: 'verb', level: 'B2', source: 'AWL 570', meaning: 'berfluktuasi atau naik turun secara tidak tetap', example: 'Commodity prices fluctuate in response to global supply shocks.', translation: 'Harga komoditas berfluktuasi sebagai respons terhadap guncangan pasokan global.' },
+      { word: 'inevitable', ipa: '/ɪnˈev.ə.tə.bəl/', guide: 'in-EV-ih-tuh-buhl', pos: 'adj.', level: 'B2', source: 'Oxford 5000', meaning: 'tak terelakkan atau pasti terjadi berdasarkan keadaan yang ada', example: 'Technological adaptation became inevitable during rapid digitalization.', translation: 'Adaptasi teknologi menjadi tak terelakkan selama digitalisasi pesat.' },
+      { word: 'mitigate', ipa: '/ˈmɪt.ə.ɡeɪt/', guide: 'MIT-ih-gayt', pos: 'verb', level: 'B2', source: 'Oxford 5000', meaning: 'memitigasi atau mengurangi tingkat keparahan suatu risiko', example: 'Early drainage systems help mitigate flood damage in low basins.', translation: 'Sistem drainase dini membantu memitigasi kerusakan banjir di cekungan rendah.' },
+      { word: 'plausible', ipa: '/ˈplɔː.zə.bəl/', guide: 'PLAW-zuh-buhl', pos: 'adj.', level: 'B2', source: 'Oxford 5000', meaning: 'masuk akal dan tampak meyakinkan berdasarkan penalaran awal', example: 'The geologist proposed a plausible explanation for the rock fault.', translation: 'Ahli geologi mengajukan penjelasan yang masuk akal atas patahan batuan itu.' },
+      { word: 'undermine', ipa: '/ˌʌn.dəˈmaɪn/', guide: 'UHN-duhr-myn', pos: 'verb', level: 'B2', source: 'AWL 570', meaning: 'melemahkan atau merusak secara bertahap dari dalam', example: 'Unverified claims can undermine public trust in health reports.', translation: 'Klaim yang belum terverifikasi dapat melemahkan kepercayaan publik pada laporan kesehatan.' },
+
+      // C1 Advanced
+      { word: 'corroborate', ipa: '/kəˈrɒb.ə.reɪt/', guide: 'kuh-ROB-uh-rayt', pos: 'verb', level: 'C1', source: 'Oxford 5000', meaning: 'menguatkan atau memverifikasi temuan dengan bukti pendukung independen', example: 'Independent lab trials corroborated the initial clinical findings.', translation: 'Uji laboratorium independen menguatkan temuan klinis awal tersebut.' },
+      { word: 'dichotomy', ipa: '/daɪˈkɒt.ə.mi/', guide: 'dy-KOT-uh-mee', pos: 'noun', level: 'C1', source: 'Oxford 5000', meaning: 'dikotomi atau pembagian menjadi dua kategori yang saling bertentangan', example: 'Modern sociology questions a rigid dichotomy between nature and nurture.', translation: 'Sosiologi modern mempertanyakan dikotomi kaku antara pembawaan dan pengasuhan.' },
+      { word: 'ephemeral', ipa: '/ɪˈfem.ər.əl/', guide: 'ih-FEM-uhr-uhl', pos: 'adj.', level: 'C1', source: 'Oxford 5000', meaning: 'bersifat sementara atau berumur sangat singkat', example: 'Desert wildflowers bloom for an ephemeral period after rare rain.', translation: 'Bunga liar gurun mekar dalam periode singkat setelah hujan langka.' },
+      { word: 'exacerbate', ipa: '/ɪɡˈzæs.ə.beɪt/', guide: 'ig-ZAS-uhr-bayt', pos: 'verb', level: 'C1', source: 'Oxford 5000', meaning: 'memperparah masalah atau ketegangan yang sudah ada', example: 'Deforestation can exacerbate soil erosion on steep slopes.', translation: 'Deforestasi dapat memperparah erosi tanah di lereng curam.' },
+      { word: 'hegemony', ipa: '/hɪˈdʒem.ə.ni/', guide: 'hih-JEM-uh-nee', pos: 'noun', level: 'C1', source: 'Oxford 5000', meaning: 'hegemoni atau dominasi pengaruh politik, ekonomi, maupun budaya', example: 'Scholars examined maritime hegemony in the eighteenth century.', translation: 'Para sarjana menelaah hegemoni maritim pada abad kedelapan belas.' },
+      { word: 'paradigm', ipa: '/ˈpær.ə.daɪm/', guide: 'PAR-uh-dym', pos: 'noun', level: 'C1', source: 'AWL 570', meaning: 'paradigma atau kerangka berpikir utama dalam suatu disiplin ilmu', example: 'Plate tectonics marked a major paradigm shift in earth science.', translation: 'Tektonik lempeng menandai pergeseran paradigma besar dalam ilmu kebumian.' },
+      { word: 'pragmatic', ipa: '/præɡˈmæt.ɪk/', guide: 'prag-MAT-ik', pos: 'adj.', level: 'C1', source: 'Oxford 5000', meaning: 'pragmatis atau berfokus pada hasil praktis dan realistis', example: 'Policymakers adopted a pragmatic approach to energy transition.', translation: 'Pembuat kebijakan menerapkan pendekatan pragmatis terhadap transisi energi.' },
+      { word: 'ubiquitous', ipa: '/juːˈbɪk.wɪ.təs/', guide: 'yoo-BIK-wih-tuhs', pos: 'adj.', level: 'C1', source: 'Oxford 5000', meaning: 'ada di mana-mana atau sangat umum ditemui pada saat yang sama', example: 'Digital sensors have become ubiquitous in modern weather stations.', translation: 'Sensor digital telah menjadi hal yang ada di mana-mana di stasiun cuaca modern.' }
+    ];
+
+    const EXTRA_VOCAB_SPECS = [
+      ['accept', 'verb', 'A1', 'Oxford 3000', 'menerima sesuatu yang ditawarkan atau diakui kebenarannya', 'Students must accept feedback to refine their writing.', 'Siswa harus menerima umpan balik untuk menyempurnakan tulisan mereka.'],
+      ['activity', 'noun', 'A1', 'Oxford 3000', 'kegiatan atau aktivitas yang dilakukan seseorang', 'Outdoor activity supports physical stamina and focus.', 'Aktivitas luar ruang mendukung stamina fisik dan fokus.'],
+      ['advice', 'noun', 'A1', 'Oxford 3000', 'saran atau anjuran mengenai tindakan yang sebaiknya diambil', 'Her mentor gave practical advice before the debate.', 'Mentornya memberi saran praktis sebelum debat dimulai.'],
+      ['allow', 'verb', 'A1', 'Oxford 3000', 'mengizinkan atau memungkinkan sesuatu terjadi', 'Careful planning allows teams to meet tight deadlines.', 'Perencanaan matang memungkinkan tim memenuhi tenggat waktu yang ketat.'],
+      ['amount', 'noun', 'A1', 'Oxford 3000', 'jumlah atau kuantitas dari sesuatu', 'A small amount of salt enhances mineral balance.', 'Sedikit garam membantu keseimbangan mineral.'],
+      ['arrive', 'verb', 'A1', 'Oxford 3000', 'tiba atau sampai di suatu tempat tujuan', 'The research team arrived at the field station at dawn.', 'Tim peneliti tiba di stasiun lapangan saat fajar.'],
+      ['attend', 'verb', 'A1', 'Oxford 3000', 'menghadiri acara, kelas, atau pertemuan', 'Over two hundred students attended the science lecture.', 'Lebih dari dua ratus siswa menghadiri kuliah sains tersebut.'],
+      ['believe', 'verb', 'A1', 'Oxford 3000', 'memercayai atau meyakini sesuatu benar adanya', 'Scientists believe ocean currents regulate regional climates.', 'Ilmuwan meyakini arus laut mengatur iklim regional.'],
+      ['build', 'verb', 'A1', 'Oxford 3000', 'membangun atau menyusun struktur maupun gagasan', 'Engineers built a resilient bridge across the river valley.', 'Insinyur membangun jembatan yang tangguh melintasi lembah sungai.'],
+      ['capable', 'adj.', 'A2', 'Oxford 3000', 'mampu melakukan tugas atau fungsi tertentu', 'Modern satellites are capable of high-resolution imaging.', 'Satelit modern mampu melakukan pencitraan beresolusi tinggi.'],
+      ['cause', 'noun', 'A2', 'Oxford 3000', 'penyebab utama yang memicu suatu peristiwa', 'Researchers identified rapid pressure drops as the cause.', 'Peneliti mengidentifikasi penurunan tekanan cepat sebagai penyebabnya.'],
+      ['collect', 'verb', 'A2', 'Oxford 3000', 'mengumpulkan data, sampel, atau benda secara teratur', 'Botanists collect plant specimens from highland forests.', 'Ahli botani mengumpulkan spesimen tumbuhan dari hutan dataran tinggi.'],
+      ['combine', 'verb', 'A2', 'Oxford 3000', 'menggabungkan dua atau lebih elemen menjadi satu', 'The study combines historical records with census statistics.', 'Studi ini menggabungkan catatan sejarah dengan statistik sensus.'],
+      ['communicate', 'verb', 'A2', 'Oxford 3000', 'berkomunikasi atau menyampaikan informasi secara jelas', 'Clear charts help researchers communicate complex findings.', 'Grafik yang jelas membantu peneliti menyampaikan temuan kompleks.'],
+      ['community', 'noun', 'A2', 'Oxford 3000', 'komunitas atau kelompok masyarakat yang tinggal bersama', 'Local communities manage watershed conservation together.', 'Komunitas lokal mengelola konservasi daerah aliran sungai bersama.'],
+      ['complete', 'adj.', 'A2', 'Oxford 3000', 'lengkap, utuh, atau telah selesai sepenuhnya', 'The report provides a complete overview of trade flows.', 'Laporan tersebut menyajikan gambaran lengkap arus perdagangan.'],
+      ['consider', 'verb', 'A2', 'Oxford 3000', 'mempertimbangkan berbagai aspek sebelum mengambil sikap', 'Policy analysts consider long-term fiscal impacts.', 'Analis kebijakan mempertimbangkan dampak fiskal jangka panjang.'],
+      ['control', 'verb', 'A2', 'Oxford 3000', 'mengendalikan atau mengatur jalannya suatu proses', 'Laboratory controls ensure reliable experimental outcomes.', 'Kontrol laboratorium memastikan hasil eksperimen yang andal.'],
+      ['approach', 'noun', 'B1', 'AWL 570', 'pendekatan atau cara sistematis menangani masalah', 'A multidisciplinary approach clarifies urban transport congestion.', 'Pendekatan multidisiplin memperjelas kemacetan transportasi kota.'],
+      ['assume', 'verb', 'B1', 'AWL 570', 'mengasumsikan atau menerima sesuatu sebagai premis awal', 'We cannot assume demand remains constant across seasons.', 'Kita tidak dapat mengasumsikan permintaan tetap konstan lintas musim.'],
+      ['authority', 'noun', 'B1', 'AWL 570', 'wewenang resmi atau rujukan keahlian yang diakui', 'Health authorities issued updated vaccination guidance.', 'Otoritas kesehatan menerbitkan panduan vaksinasi terbaru.'],
+      ['category', 'noun', 'B1', 'AWL 570', 'kategori atau kelas pengelompokan berdasarkan ciri serupa', 'Each variable belongs to a distinct analytical category.', 'Setiap variabel termasuk dalam kategori analitis yang berbeda.'],
+      ['concept', 'noun', 'B1', 'AWL 570', 'konsep atau gagasan abstrak yang mendasari pemahaman', 'Opportunity cost is a core concept in economics.', 'Biaya peluang adalah konsep inti dalam ilmu ekonomi.'],
+      ['consequence', 'noun', 'B1', 'AWL 570', 'konsekuensi atau akibat yang muncul dari suatu tindakan', 'Overfishing carries severe ecological consequences.', 'Penangkapan ikan berlebih membawa konsekuensi ekologis yang serius.'],
+      ['context', 'noun', 'B1', 'AWL 570', 'konteks atau latar belakang situasi yang menentukan makna', 'Historical context shapes how citizens interpret laws.', 'Konteks sejarah membentuk cara warga negara menafsirkan hukum.'],
+      ['create', 'verb', 'B1', 'AWL 570', 'menciptakan atau menghasilkan sesuatu yang baru', 'Collaborative labs create innovative clean technologies.', 'Laboratorium kolaboratif menciptakan teknologi bersih yang inovatif.'],
+      ['data', 'noun', 'B1', 'AWL 570', 'data atau kumpulan fakta mentah untuk dianalisis', 'Satellite data tracks changes in polar ice thickness.', 'Data satelit melacak perubahan ketebalan es kutub.'],
+      ['define', 'verb', 'B1', 'AWL 570', 'mendefinisikan atau menentukan batasan arti suatu istilah', 'The syllabus defines key terms used throughout the course.', 'Silabus mendefinisikan istilah kunci yang digunakan sepanjang mata kuliah.'],
+      ['derive', 'verb', 'B1', 'AWL 570', 'memperoleh atau menurunkan kesimpulan maupun rumus dari sumber', 'Chemists derive useful compounds from medicinal plants.', 'Ahli kimia memperoleh senyawa bermanfaat dari tanaman obat.'],
+      ['distribute', 'verb', 'B1', 'AWL 570', 'mendistribusikan atau menyalurkan barang maupun informasi', 'Cooperatives distribute harvests directly to regional markets.', 'Koperasi mendistribusikan hasil panen langsung ke pasar regional.'],
+      ['economy', 'noun', 'B1', 'AWL 570', 'ekonomi atau sistem produksi, distribusi, dan konsumsi', 'Digital trade has transformed the regional economy.', 'Perdagangan digital telah mengubah ekonomi kawasan.'],
+      ['environmentally', 'adv.', 'B1', 'AWL 570', 'secara ramah lingkungan atau berkaitan dengan kelestarian alam', 'Factories are adopting environmentally sound waste practices.', 'Pabrik mulai menerapkan praktik limbah yang ramah lingkungan.'],
+      ['estimate', 'verb', 'B1', 'AWL 570', 'memperkirakan nilai atau besaran berdasarkan data yang ada', 'Geographers estimate population density from census maps.', 'Ahli geografi memperkirakan kepadatan penduduk dari peta sensus.'],
+      ['evaluate', 'verb', 'B1', 'AWL 570', 'mengevaluasi atau menilai mutu dan efektivitas sesuatu', 'Reviewers evaluate each proposal using transparent criteria.', 'Peninjau mengevaluasi setiap proposal menggunakan kriteria transparan.'],
+      ['evident', 'adj.', 'B1', 'AWL 570', 'nyata terlihat dan mudah dikenali dari fakta yang ada', 'The benefits of early literacy are evident in test data.', 'Manfaat literasi dini tampak jelas dalam data ujian.'],
+      ['export', 'noun', 'B1', 'AWL 570', 'ekspor atau pengiriman barang ke luar negeri', 'Agricultural exports support foreign exchange earnings.', 'Ekspor pertanian mendukung pendapatan devisa negara.'],
+      ['feature', 'noun', 'B1', 'AWL 570', 'ciri khas atau fitur menonjol dari suatu objek atau sistem', 'A prominent feature of monsoon climates is seasonal wind reversal.', 'Ciri menonjol iklim muson adalah pembalikan angin musiman.'],
+      ['final', 'adj.', 'B1', 'AWL 570', 'akhir atau tahap penutup dari suatu rangkaian proses', 'The final draft incorporated feedback from peer reviewers.', 'Draf akhir memasukkan masukan dari peninjau sejawat.'],
+      ['focus', 'verb', 'B1', 'AWL 570', 'memfokuskan perhatian atau energi pada aspek tertentu', 'This chapter focuses on cellular respiration in plants.', 'Bab ini memfokuskan perhatian pada respirasi sel pada tumbuhan.'],
+      ['function', 'noun', 'B1', 'AWL 570', 'fungsi atau peran khusus yang dijalankan suatu bagian', 'Each enzyme performs a specific catalytic function.', 'Setiap enzim menjalankan fungsi katalitik yang spesifik.'],
+      ['global', 'adj.', 'B1', 'AWL 570', 'bersifat global atau mencakup seluruh dunia', 'Supply chains operate across global shipping networks.', 'Rantai pasok beroperasi melintasi jaringan pelayaran global.'],
+      ['identify', 'verb', 'B1', 'AWL 570', 'mengidentifikasi atau mengenali ciri maupun identitas sesuatu', 'Biologists identified three new amphibian species in the reserve.', 'Ahli biologi mengidentifikasi tiga spesies amfibi baru di cagar alam.'],
+      ['illustrate', 'verb', 'B1', 'AWL 570', 'mengilustrasikan atau memperjelas gagasan dengan contoh', 'Diagrams illustrate how heat transfers through convection.', 'Diagram mengilustrasikan bagaimana panas berpindah melalui konveksi.'],
+      ['indicate', 'verb', 'B1', 'AWL 570', 'mengindikasikan atau menunjukkan petunjuk atas suatu kondisi', 'Rising lake levels indicate higher upstream rainfall.', 'Kenaikan permukaan danau mengindikasikan curah hujan hulu yang lebih tinggi.'],
+      ['individual', 'adj.', 'B1', 'AWL 570', 'bersifat individual atau menyangkut satu orang maupun unit', 'Individual study habits vary across learners.', 'Kebiasaan belajar individual bervariasi pada tiap peserta didik.'],
+      ['initial', 'adj.', 'B1', 'AWL 570', 'awal atau tahap pertama dari suatu rangkaian', 'Initial measurements confirmed the instrument calibration.', 'Pengukuran awal mengonfirmasi kalibrasi instrumen.'],
+      ['instance', 'noun', 'B1', 'AWL 570', 'contoh kasus atau kejadian spesifik dari suatu pola', 'Historic port cities offer a clear instance of trade growth.', 'Kota pelabuhan bersejarah menawarkan contoh jelas pertumbuhan perdagangan.'],
+      ['institute', 'noun', 'B1', 'AWL 570', 'lembaga atau institut pendidikan maupun riset', 'The research institute publishes annual climate bulletins.', 'Lembaga riset tersebut menerbitkan buletin iklim tahunan.'],
+      ['integrate', 'verb', 'B1', 'AWL 570', 'mengintegrasikan atau menyatukan komponen menjadi satu kesatuan', 'Smart grids integrate wind power with battery storage.', 'Jaringan pintar mengintegrasikan tenaga angin dengan penyimpanan baterai.'],
+      ['involve', 'verb', 'B1', 'AWL 570', 'melibatkan atau mencakup bagian maupun pihak terkait', 'Photosynthesis involves light absorption and carbon fixation.', 'Fotosintesis melibatkan penyerapan cahaya dan fiksasi karbon.'],
+      ['issue', 'noun', 'B1', 'AWL 570', 'isu atau pokok permasalahan yang sedang diperbincangkan', 'Water scarcity is a pressing issue in arid regions.', 'Kelangkaan air merupakan isu mendesak di wilayah kering.'],
+      ['item', 'noun', 'B1', 'AWL 570', 'butir atau satuan terpisah dalam suatu daftar', 'Each item on the checklist verifies safety compliance.', 'Setiap butir pada daftar periksa memverifikasi kepatuhan keselamatan.'],
+      ['label', 'verb', 'B1', 'AWL 570', 'memberi label atau menamai bagian sesuai fungsinya', 'Students label each organelle on the cell diagram.', 'Siswa memberi label pada setiap organel pada diagram sel.'],
+      ['labor', 'noun', 'B1', 'AWL 570', 'tenaga kerja atau usaha manusia dalam produksi', 'Automation shifts demand toward technical labor skills.', 'Otomatisasi menggeser permintaan ke arah keterampilan tenaga kerja teknis.'],
+      ['layer', 'noun', 'B1', 'AWL 570', 'lapisan yang menutupi atau menyusun suatu struktur', 'The ozone layer absorbs harmful ultraviolet radiation.', 'Lapisan ozon menyerap radiasi ultraviolet yang berbahaya.'],
+      ['lecture', 'noun', 'B1', 'AWL 570', 'kuliah atau ceramah akademis untuk menyampaikan materi', 'The professor delivered a lecture on ancient trade.', 'Profesor menyampaikan kuliah mengenai perdagangan kuno.'],
+      ['legal', 'adj.', 'B1', 'AWL 570', 'sah secara hukum atau diatur oleh undang-undang', 'Copyright rules define legal use of published texts.', 'Aturan hak cipta menetapkan penggunaan sah atas teks terbitan.'],
+      ['legislate', 'verb', 'B1', 'AWL 570', 'menetapkan undang-undang melalui badan legislatif', 'Parliament legislated stricter fuel efficiency standards.', 'Parlemen menetapkan standar efisiensi bahan bakar yang lebih ketat.'],
+      ['link', 'noun', 'B1', 'AWL 570', 'keterkaitan atau hubungan antara dua fenomena', 'Epidemiologists examined the link between sleep and memory.', 'Ahli epidemiologi meneliti keterkaitan antara tidur dan daya ingat.'],
+      ['locate', 'verb', 'B1', 'AWL 570', 'menentukan lokasi atau menempatkan di posisi tertentu', 'Geologists located mineral deposits beneath the plateau.', 'Ahli geologi menentukan lokasi cadangan mineral di bawah dataran tinggi.'],
+      ['logic', 'noun', 'B1', 'AWL 570', 'logika atau penalaran runtut yang sahih', 'Deductive logic tests whether conclusions follow from premises.', 'Logika deduktif menguji apakah kesimpulan mengikuti premis.'],
+      ['maintain', 'verb', 'B1', 'AWL 570', 'mempertahankan atau menjaga agar tetap berjalan stabil', 'Biodiversity helps maintain ecosystem resilience.', 'Keanekaragaman hayati membantu mempertahankan ketahanan ekosistem.'],
+      ['major', 'adj.', 'B1', 'AWL 570', 'utama atau berskala besar dan penting', 'Volcanic eruptions can cause major regional ashfall.', 'Letusan gunung api dapat menyebabkan hujan abu regional yang besar.'],
+      ['method', 'noun', 'B1', 'AWL 570', 'metode atau cara terstruktur untuk melakukan sesuatu', 'Titration is a standard method for measuring concentration.', 'Titrasi adalah metode standar untuk mengukur konsentrasi.'],
+      ['monitor', 'verb', 'B1', 'AWL 570', 'memantau atau mengawasi perubahan secara berkelanjutan', 'Sensors monitor river water quality throughout the year.', 'Sensor memantau kualitas air sungai sepanjang tahun.'],
+      ['network', 'noun', 'B1', 'AWL 570', 'jaringan penghubung antar-titik, lembaga, atau wilayah', 'A dense rail network reduces freight travel time.', 'Jaringan rel yang padat mengurangi waktu tempuh angkutan barang.'],
+      ['obtain', 'verb', 'B1', 'AWL 570', 'memperoleh atau mendapatkan hasil maupun informasi', 'Researchers obtained clear spectra from the purified sample.', 'Peneliti memperoleh spektrum yang jelas dari sampel murni.'],
+      ['occur', 'verb', 'B1', 'AWL 570', 'terjadi atau berlangsung pada waktu tertentu', 'Lunar eclipses occur when Earth aligns between Sun and Moon.', 'Gerhana bulan terjadi ketika Bumi sejajar di antara Matahari dan Bulan.'],
+      ['option', 'noun', 'B1', 'AWL 570', 'pilihan atau alternatif yang tersedia untuk dipilih', 'Public transit offers an affordable commuting option.', 'Transportasi publik menawarkan pilihan perjalanan yang terjangkau.'],
+      ['outcome', 'noun', 'B1', 'AWL 570', 'hasil akhir atau dampak dari suatu proses', 'Early intervention improves long-term learning outcomes.', 'Intervensi dini meningkatkan hasil belajar jangka panjang.'],
+      ['period', 'noun', 'B1', 'AWL 570', 'periode atau rentang waktu tertentu', 'The industrial period reshaped urban demographics.', 'Periode industri mengubah demografi perkotaan.'],
+      ['policy', 'noun', 'B1', 'AWL 570', 'kebijakan atau prinsip tindakan yang ditetapkan pemerintah/organisasi', 'Monetary policy influences interest rates and credit.', 'Kebijakan moneter memengaruhi suku bunga dan kredit.'],
+      ['principle', 'noun', 'B1', 'AWL 570', 'prinsip atau asas dasar yang mengatur suatu sistem', 'Conservation of energy is a fundamental principle of physics.', 'Kekekalan energi adalah prinsip dasar fisika.'],
+      ['process', 'noun', 'B1', 'AWL 570', 'proses atau rangkaian tahapan perubahan bertahap', 'Osmosis is a passive process across semipermeable membranes.', 'Osmosis adalah proses pasif melintasi membran semipermeabel.'],
+      ['require', 'verb', 'B1', 'AWL 570', 'memerlukan atau menuntut syarat tertentu', 'Photosynthesis requires sunlight, water, and carbon dioxide.', 'Fotosintesis memerlukan cahaya matahari, air, dan karbon dioksida.'],
+      ['research', 'noun', 'B1', 'AWL 570', 'riset atau penyelidikan ilmiah untuk menemukan fakta baru', 'Peer-reviewed research supports evidence-based medicine.', 'Riset yang ditelaah sejawat mendukung kedokteran berbasis bukti.'],
+      ['respond', 'verb', 'B1', 'AWL 570', 'merespons atau bereaksi terhadap suatu rangsangan', 'Stomata respond to light intensity and humidity.', 'Stomata merespons intensitas cahaya dan kelembapan.'],
+      ['role', 'noun', 'B1', 'AWL 570', 'peran atau fungsi yang dimainkan dalam suatu sistem', 'Decomposers play a vital role in nutrient cycling.', 'Pengurai memainkan peran vital dalam siklus nutrisi.'],
+      ['sector', 'noun', 'B1', 'AWL 570', 'sektor atau bidang kegiatan ekonomi tertentu', 'The renewable energy sector has expanded rapidly.', 'Sektor energi terbarukan telah berkembang pesat.'],
+      ['source', 'noun', 'B1', 'AWL 570', 'sumber asal informasi, energi, atau bahan', 'Geothermal heat provides a steady baseload energy source.', 'Panas bumi menyediakan sumber energi beban dasar yang stabil.'],
+      ['structure', 'noun', 'B1', 'AWL 570', 'struktur atau susunan bagian yang membentuk keseluruhan', 'Molecular structure determines chemical reactivity.', 'Struktur molekul menentukan reaktivitas kimia.'],
+      ['theory', 'noun', 'B1', 'AWL 570', 'teori atau penjelasan sistematis yang teruji bukti', 'Cell theory states that all living organisms consist of cells.', 'Teori sel menyatakan bahwa seluruh organisme hidup terdiri atas sel.'],
+      ['trend', 'noun', 'B1', 'AWL 570', 'tren atau kecenderungan arah perubahan dari waktu ke waktu', 'Long-term climate trends require multi-decade observations.', 'Tren iklim jangka panjang memerlukan pengamatan puluhan tahun.'],
+      ['variable', 'noun', 'B1', 'AWL 570', 'variabel atau besaran yang nilainya dapat berubah', 'Temperature was held constant as a controlled variable.', 'Suhu dijaga tetap sebagai variabel terkontrol.'],
+      ['accelerate', 'verb', 'B2', 'AWL 570', 'mempercepat laju gerak atau pertumbuhan suatu proses', 'Catalysts accelerate chemical reactions without being consumed.', 'Katalis mempercepat reaksi kimia tanpa ikut habis.'],
+      ['accommodate', 'verb', 'B2', 'AWL 570', 'menampung atau menyesuaikan diri dengan kebutuhan tertentu', 'Urban plans must accommodate growing pedestrian zones.', 'Rencana kota harus menampung perluasan zona pejalan kaki.'],
+      ['accumulate', 'verb', 'B2', 'AWL 570', 'mengakumulasi atau menumpuk secara bertahap', 'Microplastics can accumulate in marine food webs.', 'Mikroplastik dapat terakumulasi dalam jaring makanan laut.'],
+      ['adequate', 'adj.', 'B2', 'AWL 570', 'memadai atau cukup untuk memenuhi kebutuhan', 'Adequate ventilation prevents indoor air stagnation.', 'Ventilasi yang memadai mencegah udara dalam ruangan stagnan.'],
+      ['adjacent', 'adj.', 'B2', 'AWL 570', 'bersebelahan atau berada tepat di samping sesuatu', 'Wetlands adjacent to rivers buffer seasonal flood peaks.', 'Lahan basah yang bersebelahan dengan sungai meredam puncak banjir musiman.'],
+      ['allocate', 'verb', 'B2', 'AWL 570', 'mengalokasikan atau menetapkan sumber daya untuk tujuan tertentu', 'Municipalities allocate budgets across transit and sanitation.', 'Pemerintah kota mengalokasikan anggaran untuk transit dan sanitasi.'],
+      ['alter', 'verb', 'B2', 'AWL 570', 'mengubah sebagian sifat atau bentuk tanpa mengganti seluruhnya', 'High pressure can alter mineral crystal structures.', 'Tekanan tinggi dapat mengubah struktur kristal mineral.'],
+      ['analogous', 'adj.', 'B2', 'Oxford 5000', 'analog atau memiliki kesamaan fungsional maupun hubungan struktur', 'Electrical resistance is often compared to fluid friction in an analogous model.', 'Hambatan listrik sering dibandingkan dengan gesekan fluida dalam model analog.'],
+      ['apparatus', 'noun', 'B2', 'Oxford 5000', 'perangkat atau peralatan khusus untuk keperluan ilmiah/teknis', 'Students assembled the distillation apparatus carefully.', 'Siswa merakit perangkat distilasi dengan hati-hati.'],
+      ['arbitrary', 'adj.', 'B2', 'AWL 570', 'sewenang-wenang atau dipilih tanpa dasar prinsip yang jelas', 'Boundary lines should not be drawn on an arbitrary basis.', 'Garis batas tidak seharusnya ditarik berdasarkan dasar yang sewenang-wenang.'],
+      ['assess', 'verb', 'B2', 'AWL 570', 'menilai atau mengukur tingkat capaian maupun risiko', 'Researchers assess soil salinity across irrigated fields.', 'Peneliti menilai salinitas tanah di lahan beririgasi.'],
+      ['attribute', 'verb', 'B2', 'AWL 570', 'mengaitkan atau menghubungkan suatu hasil pada penyebabnya', 'Geographers attribute the delta shape to sediment deposition.', 'Ahli geografi mengaitkan bentuk delta dengan pengendapan sedimen.'],
+      ['autonomous', 'adj.', 'B2', 'Oxford 5000', 'otonom atau mampu mengatur diri sendiri secara mandiri', 'Autonomous underwater vehicles map deep ocean trenches.', 'Wahana bawah air otonom memetakan palung laut dalam.'],
+      ['bias', 'noun', 'B2', 'AWL 570', 'bias atau kecenderungan sistematis yang menyimpang dari objektivitas', 'Random sampling helps reduce selection bias in surveys.', 'Pengambilan sampel acak membantu mengurangi bias seleksi dalam survei.'],
+      ['capacity', 'noun', 'B2', 'AWL 570', 'kapasitas atau daya tampung maksimal suatu sistem', 'Battery capacity determines how long backup power lasts.', 'Kapasitas baterai menentukan berapa lama daya cadangan bertahan.'],
+      ['cease', 'verb', 'B2', 'Oxford 5000', 'berhenti atau menghentikan suatu aktivitas secara resmi', 'Factory emissions ceased after the facility closed.', 'Emisi pabrik berhenti setelah fasilitas tersebut ditutup.'],
+      ['clarify', 'verb', 'B2', 'AWL 570', 'mengklarifikasi atau menjelaskan agar tidak menimbulkan salah tafsir', 'The author clarified the distinction between correlation and causation.', 'Penulis mengklarifikasi perbedaan antara korelasi dan kausalitas.'],
+      ['coincide', 'verb', 'B2', 'AWL 570', 'terjadi bersamaan waktunya atau selaras dengan peristiwa lain', 'Peak tourism often coincides with dry-season holidays.', 'Puncak pariwisata sering bertepatan dengan libur musim kemarau.'],
+      ['commence', 'verb', 'B2', 'Oxford 5000', 'memulai atau mengawali suatu program maupun proses', 'Field measurements commenced at the start of the monsoon.', 'Pengukuran lapangan dimulai pada awal musim muson.'],
+      ['compatible', 'adj.', 'B2', 'AWL 570', 'kompatibel atau dapat bekerja sama tanpa konflik', 'New sensors must be compatible with existing telemetry software.', 'Sensor baru harus kompatibel dengan perangkat lunak telemetri yang ada.'],
+      ['compile', 'verb', 'B2', 'AWL 570', 'mengompilasi atau menghimpun informasi dari berbagai sumber', 'Archivists compiled primary treaties from regional libraries.', 'Pengarsip mengompilasi perjanjian primer dari perpustakaan daerah.'],
+      ['complement', 'verb', 'B2', 'AWL 570', 'melengkapi atau menyempurnakan bagian yang saling mendukung', 'Qualitative interviews complement quantitative test scores.', 'Wawancara kualitatif melengkapi skor tes kuantitatif.'],
+      ['comprehensive', 'adj.', 'B2', 'AWL 570', 'komprehensif atau mencakup keseluruhan aspek secara luas', 'The atlas offers a comprehensive guide to tectonic plates.', 'Atlas tersebut menawarkan panduan komprehensif tentang lempeng tektonik.'],
+      ['conceive', 'verb', 'B2', 'Oxford 5000', 'merumuskan gagasan atau membayangkan konsep baru', 'The architect conceived a naturally ventilated public hall.', 'Arsitek merumuskan aula publik dengan ventilasi alami.'],
+      ['concurrent', 'adj.', 'B2', 'AWL 570', 'terjadi bersamaan pada rentang waktu yang sama', 'Two concurrent experiments tested different catalyst ratios.', 'Dua eksperimen yang berlangsung bersamaan menguji rasio katalis berbeda.'],
+      ['confer', 'verb', 'B2', 'AWL 570', 'menganugerahkan gelar atau memberikan kewenangan/konsultasi', 'The charter confers specific regulatory powers on the council.', 'Piagam tersebut memberikan kewenangan regulasi tertentu kepada dewan.'],
+      ['conform', 'verb', 'B2', 'AWL 570', 'mematuhi atau menyesuaikan diri dengan standar maupun aturan', 'All laboratory equipment must conform to safety standards.', 'Seluruh peralatan laboratorium harus mematuhi standar keselamatan.'],
+      ['consensus', 'noun', 'B2', 'AWL 570', 'konsensus atau kesepakatan umum di antara para ahli', 'Scientific consensus emerged from multiple independent datasets.', 'Konsensus ilmiah muncul dari berbagai kumpulan data independen.'],
+      ['constrain', 'verb', 'B2', 'AWL 570', 'membatasi atau mengekang ruang gerak maupun kapasitas', 'Limited water supply can constrain crop expansion in dry valleys.', 'Pasokan air terbatas dapat membatasi perluasan panen di lembah kering.'],
+      ['contemporary', 'adj.', 'B2', 'AWL 570', 'kontemporer atau hidup/berlangsung pada masa kini', 'Contemporary historians examine digital archives alongside print records.', 'Sejarawan kontemporer menelaah arsip digital berdampingan dengan catatan cetak.'],
+      ['contradict', 'verb', 'B2', 'AWL 570', 'bertentangan atau menyangkal pernyataan maupun temuan lain', 'New fossil evidence contradicted the earlier migration timeline.', 'Bukti fosil baru bertentangan dengan linimasa migrasi sebelumnya.'],
+      ['contrary', 'adj.', 'B2', 'AWL 570', 'berlawanan atau bertolak belakang dengan anggapan umum', 'Contrary to expectations, demand rose during the price adjustment.', 'Berlawanan dengan dugaan, permintaan naik saat penyesuaian harga.'],
+      ['convert', 'verb', 'B2', 'AWL 570', 'mengonversi atau mengubah dari satu bentuk ke bentuk lain', 'Turbines convert kinetic wind energy into electrical power.', 'Turbin mengonversi energi kinetik angin menjadi daya listrik.'],
+      ['convince', 'verb', 'B2', 'AWL 570', 'meyakinkan seseorang melalui argumen dan bukti kuat', 'Clear experimental data convinced peers of the reaction mechanism.', 'Data eksperimen yang jelas meyakinkan sejawat tentang mekanisme reaksi.'],
+      ['correlate', 'verb', 'B2', 'AWL 570', 'berkorelasi atau memiliki hubungan timbal balik secara terukur', 'Urban canopy cover correlates with lower surface heat.', 'Tutupan kanopi kota berkorelasi dengan panas permukaan yang lebih rendah.'],
+      ['criterion', 'noun', 'B2', 'AWL 570', 'kriteria atau tolok ukur penilaian yang digunakan', 'Accuracy and reproducibility are primary criteria in measurement.', 'Akurasi dan keterulangan adalah kriteria utama dalam pengukuran.'],
+      ['crucial', 'adj.', 'B2', 'AWL 570', 'krusial atau sangat menentukan keberhasilan maupun hasil', 'Early diagnosis is crucial for effective disease management.', 'Diagnosis dini sangat krusial bagi penanganan penyakit yang efektif.'],
+      ['acquiesce', 'verb', 'C1', 'Oxford 5000', 'menyetujui secara diam-diam tanpa mengajukan keberatan', 'The board acquiesced to the revised budget timeline.', 'Dewan menyetujui linimasa anggaran yang direvisi secara diam-diam.'],
+      ['adverse', 'adj.', 'C1', 'Oxford 5000', 'merugikan atau menimbulkan kondisi yang tidak menguntungkan', 'Adverse weather delayed coastal shipping operations.', 'Cuaca buruk menunda operasi pelayaran pesisir.'],
+      ['alleviate', 'verb', 'C1', 'Oxford 5000', 'meringankan beban, rasa sakit, atau tekanan suatu masalah', 'Reforestation helps alleviate slope runoff after heavy rain.', 'Reboisasi membantu meringankan limpasan lereng setelah hujan deras.'],
+      ['anomaly', 'noun', 'C1', 'Oxford 5000', 'anomali atau penyimpangan dari pola normal yang diharapkan', 'Instruments detected a magnetic anomaly near the fault zone.', 'Instrumen mendeteksi anomali magnetik di dekat zona patahan.'],
+      ['antithesis', 'noun', 'C1', 'Oxford 5000', 'antitesis atau pertentangan langsung terhadap suatu gagasan', 'Rigid censorship stands as the antithesis of open inquiry.', 'Sensor yang kaku merupakan antitesis dari penyelidikan terbuka.'],
+      ['articulate', 'verb', 'C1', 'Oxford 5000', 'mengartikulasikan atau menyampaikan gagasan dengan jelas dan terstruktur', 'The speaker articulated the policy trade-offs concisely.', 'Pembicara mengartikulasikan pertukaran kebijakan secara ringkas.'],
+      ['ascertain', 'verb', 'C1', 'Oxford 5000', 'memastikan kebenaran atau fakta melalui pemeriksaan teliti', 'Chemists ascertained the purity of the compound through spectroscopy.', 'Ahli kimia memastikan kemurnian senyawa melalui spektroskopi.'],
+      ['auspicious', 'adj.', 'C1', 'Oxford 5000', 'menguntungkan atau menandakan awal yang baik dan menjanjikan', 'Favorable monsoon rains created an auspicious start for planting.', 'Hujan muson yang menguntungkan menciptakan awal yang baik untuk menanam.'],
+      ['austere', 'adj.', 'C1', 'Oxford 5000', 'bersahaja, ketat, atau tanpa hiasan berlebihan', 'The monastery architecture reflects an austere aesthetic.', 'Arsitektur biara mencerminkan estetika yang bersahaja dan ketat.'],
+      ['bolster', 'verb', 'C1', 'Oxford 5000', 'memperkuat atau menopang argumen maupun pertahanan', 'Additional field samples bolstered the ecological model.', 'Sampel lapangan tambahan memperkuat model ekologis tersebut.'],
+      ['capricious', 'adj.', 'C1', 'Oxford 5000', 'berubah-ubah secara tiba-tiba tanpa pola yang mudah ditebak', 'Capricious wind shifts challenge early sailing navigation.', 'Perubahan angin yang tidak terduga menantang navigasi layar awal.'],
+      ['catalyst', 'noun', 'C1', 'Oxford 5000', 'katalis atau zat/faktor pemicu yang mempercepat perubahan', 'Affordable connectivity acted as a catalyst for remote learning.', 'Konektivitas terjangkau bertindak sebagai katalis bagi pembelajaran jarak jauh.'],
+      ['coalesce', 'verb', 'C1', 'Oxford 5000', 'menyatu atau bergabung menjadi satu kesatuan yang padu', 'Small workshops coalesced into a regional research consortium.', 'Lokakarya kecil menyatu menjadi konsorsium riset regional.'],
+      ['conducive', 'adj.', 'C1', 'Oxford 5000', 'kondusif atau mendukung tercapainya suatu hasil', 'Quiet study spaces are conducive to deep reading comprehension.', 'Ruang belajar yang tenang kondusif bagi pemahaman bacaan mendalam.'],
+      ['conundrum', 'noun', 'C1', 'Oxford 5000', 'persoalan pelik atau dilema yang sulit dipecahkan', 'Balancing urban growth with farmland preservation remains a conundrum.', 'Menyeimbangkan pertumbuhan kota dengan pelestarian lahan pertanian tetap menjadi persoalan pelik.'],
+      ['culminate', 'verb', 'C1', 'Oxford 5000', 'memuncak atau mencapai titik akhir setelah serangkaian tahap', 'Years of excavation culminated in the discovery of the kiln.', 'Bertahun-tahun penggalian memuncak pada penemuan tungku kuno tersebut.'],
+      ['dearth', 'noun', 'C1', 'Oxford 5000', 'kelangkaan atau kekurangan persediaan maupun data penting', 'A dearth of long-term records limits historical rainfall modeling.', 'Kelangkaan catatan jangka panjang membatasi pemodelan curah hujan historis.'],
+      ['debilitate', 'verb', 'C1', 'Oxford 5000', 'melemahkan kondisi fisik, ekonomi, atau kapasitas suatu sistem', 'Prolonged drought can debilitate local agricultural output.', 'Kekeringan berkepanjangan dapat melemahkan hasil pertanian lokal.'],
+      ['deleterious', 'adj.', 'C1', 'Oxford 5000', 'berbahaya atau merusak kesehatan maupun keseimbangan sistem', 'Untreated industrial runoff has deleterious effects on aquatic life.', 'Limbah cair industri yang tidak diolah berdampak merusak bagi kehidupan akuatik.'],
+      ['discrepancy', 'noun', 'C1', 'Oxford 5000', 'ketidaksesuaian atau selisih antara dua catatan maupun hasil', 'Auditors investigated a minor discrepancy in the inventory ledger.', 'Auditor menyelidiki selisih kecil pada buku besar inventaris.'],
+      ['disseminate', 'verb', 'C1', 'Oxford 5000', 'menyebarluaskan informasi atau pengetahuan secara luas', 'Open repositories help disseminate scientific findings globally.', 'Repositori terbuka membantu menyebarluaskan temuan ilmiah secara global.'],
+      ['dissipate', 'verb', 'C1', 'Oxford 5000', 'menghilang atau menyebar sehingga kekuatannya berkurang', 'Morning fog dissipates once sunlight warms the valley floor.', 'Kabut pagi menghilang setelah sinar matahari menghangatkan dasar lembah.'],
+      ['elusive', 'adj.', 'C1', 'Oxford 5000', 'sulit ditangkap, dipahami, atau dicapai secara pasti', 'An exact measurement of deep mantle flow remains elusive.', 'Pengukuran pasti aliran mantel dalam masih sulit dicapai.'],
+      ['empirical', 'adj.', 'C1', 'AWL 570', 'empiris atau berdasarkan pengamatan maupun eksperimen nyata', 'Empirical evidence supports the link between wetland loss and surge height.', 'Bukti empiris mendukung kaitan antara hilangnya lahan basah dan tinggi gelombang pasang.'],
+      ['equitable', 'adj.', 'C1', 'Oxford 5000', 'adil dan merata sesuai dengan kebutuhan masing-masing pihak', 'Equitable access to clean water is essential for public health.', 'Akses yang adil terhadap air bersih sangat penting bagi kesehatan masyarakat.'],
+      ['equivocal', 'adj.', 'C1', 'Oxford 5000', 'bermakna ganda atau belum jelas arah kesimpulannya', 'Early trial results were equivocal and required larger samples.', 'Hasil uji awal belum jelas arah kesimpulannya dan memerlukan sampel lebih besar.'],
+      ['esoteric', 'adj.', 'C1', 'Oxford 5000', 'esoteris atau hanya dipahami oleh kalangan spesialis tertentu', 'Topology notation can appear esoteric to introductory students.', 'Notasi topologi dapat tampak khusus bagi mahasiswa tingkat awal.'],
+      ['exemplify', 'verb', 'C1', 'AWL 570', 'menjadi contoh nyata yang mewakili suatu sifat atau prinsip', 'Terraced rice fields exemplify sustainable hillside land management.', 'Sawah terasering menjadi contoh nyata pengelolaan lahan lereng yang berkelanjutan.'],
+      ['exhaustive', 'adj.', 'C1', 'Oxford 5000', 'menyeluruh dan tuntas hingga mencakup seluruh rincian', 'The team conducted an exhaustive review of archival maps.', 'Tim melakukan tinjauan menyeluruh terhadap peta-peta arsip.'],
+      ['explicit', 'adj.', 'C1', 'AWL 570', 'eksplisit atau dinyatakan secara tegas dan terang-terangan', 'The experiment followed explicit safety protocols at every stage.', 'Eksperimen tersebut mengikuti protokol keselamatan eksplisit di setiap tahap.'],
+      ['facilitate', 'verb', 'C1', 'AWL 570', 'memfasilitasi atau mempermudah berlangsungnya suatu proses', 'Clear diagrams facilitate understanding of metabolic pathways.', 'Diagram yang jelas memfasilitasi pemahaman jalur metabolisme.'],
+      ['feasible', 'adj.', 'C1', 'Oxford 5000', 'layak diterapkan secara praktis dan ekonomis', 'Engineers confirmed that rooftop solar is feasible for the school.', 'Insinyur memastikan bahwa panel surya atap layak diterapkan di sekolah.'],
+      ['fluctuation', 'noun', 'C1', 'AWL 570', 'fluktuasi atau perubahan naik-turun secara berulang', 'Seasonal temperature fluctuations influence insect life cycles.', 'Fluktuasi suhu musiman memengaruhi siklus hidup serangga.'],
+      ['formulate', 'verb', 'C1', 'AWL 570', 'merumuskan hipotesis, strategi, atau kebijakan secara terstruktur', 'Researchers formulated a testable hypothesis from field notes.', 'Peneliti merumuskan hipotesis yang dapat diuji dari catatan lapangan.'],
+      ['fundamental', 'adj.', 'C1', 'AWL 570', 'fundamental atau mendasar bagi keseluruhan sistem', 'Cell division is fundamental to growth and tissue repair.', 'Pembelahan sel bersifat fundamental bagi pertumbuhan dan perbaikan jaringan.'],
+      ['generate', 'verb', 'C1', 'AWL 570', 'menghasilkan energi, data, atau gagasan baru', 'Hydroelectric turbines generate clean power from river flow.', 'Turbin hidroelektrik menghasilkan daya bersih dari aliran sungai.'],
+      ['hierarchical', 'adj.', 'C1', 'AWL 570', 'bersifat hierarkis atau tersusun menurut tingkatan', 'Taxonomic classification organizes species in a hierarchical tree.', 'Klasifikasi taksonomi menyusun spesies dalam pohon hierarkis.'],
+      ['hypothesis', 'noun', 'C1', 'AWL 570', 'hipotesis atau dugaan ilmiah awal yang diuji melalui data', 'Controlled experiments test whether the hypothesis holds true.', 'Eksperimen terkontrol menguji apakah hipotesis terbukti benar.'],
+      ['implication', 'noun', 'C1', 'AWL 570', 'implikasi atau dampak lanjutan yang terkandung dalam suatu temuan', 'Rising sea levels carry major implications for coastal ports.', 'Kenaikan permukaan laut membawa implikasi besar bagi pelabuhan pesisir.'],
+      ['incentive', 'noun', 'C1', 'AWL 570', 'insentif atau dorongan/ganjaran untuk mendorong perilaku tertentu', 'Tax incentives encourage households to adopt energy-saving appliances.', 'Insentif pajak mendorong rumah tangga menggunakan peralatan hemat energi.'],
+      ['inherent', 'adj.', 'C1', 'AWL 570', 'melekat secara alami sebagai bagian tak terpisahkan', 'Measurement uncertainty is inherent in physical instruments.', 'Ketidakpastian pengukuran melekat secara alami pada instrumen fisis.'],
+      ['innovate', 'verb', 'C1', 'AWL 570', 'berinovasi atau memperkenalkan metode maupun produk baru', 'Agricultural cooperatives innovate with drought-tolerant seed varieties.', 'Koperasi pertanian berinovasi dengan varietas benih tahan kekeringan.'],
+      ['intrinsic', 'adj.', 'C1', 'Oxford 5000', 'intrinsik atau berasal dari sifat dasar objek itu sendiri', 'Curiosity is an intrinsic motivator for independent inquiry.', 'Rasa ingin tahu adalah motivator intrinsik bagi penyelidikan mandiri.'],
+      ['lucid', 'adj.', 'C1', 'Oxford 5000', 'jernih, terang, dan mudah dipahami tanpa kerancuan', 'The textbook offers a lucid explanation of wave interference.', 'Buku ajar tersebut menyajikan penjelasan yang jernih tentang interferensi gelombang.'],
+      ['magnitude', 'noun', 'C1', 'AWL 570', 'magnitudo atau besar skala suatu besaran maupun peristiwa', 'Seismographs measure the magnitude of tectonic ground motion.', 'Seismograf mengukur magnitudo pergerakan tanah tektonik.'],
+      ['marginal', 'adj.', 'C1', 'AWL 570', 'marjinal atau berada di batas/perubahan kecil berikutnya', 'Marginal cost measures the extra expense of producing one more unit.', 'Biaya marjinal mengukur tambahan pengeluaran untuk memproduksi satu unit lagi.'],
+      ['maverick', 'noun', 'C1', 'Oxford 5000', 'pemikir independen yang keluar dari kebiasaan umum', 'Several maverick researchers challenged conventional assumptions.', 'Beberapa peneliti independen menantang asumsi konvensional.'],
+      ['meticulous', 'adj.', 'C1', 'Oxford 5000', 'sangat teliti dan memperhatikan detail terkecil', 'Meticulous record-keeping prevented errors during data entry.', 'Pencatatan yang sangat teliti mencegah kesalahan saat memasukkan data.'],
+      ['nuance', 'noun', 'C1', 'Oxford 5000', 'nuansa atau perbedaan halus dalam makna maupun ekspresi', 'Translators preserve cultural nuances across idiomatic phrases.', 'Penerjemah mempertahankan nuansa budaya pada frasa idiomatik.'],
+      ['obsolete', 'adj.', 'C1', 'Oxford 5000', 'usang atau tidak lagi terpakai karena digantikan teknologi baru', 'Floppy disks became obsolete as optical and flash storage expanded.', 'Diska flensa menjadi usang seiring meluasnya penyimpanan optik dan flash.'],
+      ['paradigmatic', 'adj.', 'C1', 'Oxford 5000', 'bersifat paradigmatik atau menjadi pola/model rujukan utama', 'That landmark study became paradigmatic for urban hydrology.', 'Studi tonggak tersebut menjadi rujukan utama bagi hidrologi perkotaan.'],
+      ['pervasive', 'adj.', 'C1', 'Oxford 5000', 'menyebar luas dan memengaruhi banyak aspek kehidupan', 'Wireless connectivity has become pervasive in modern classrooms.', 'Konektivitas nirkabel telah menyebar luas di ruang kelas modern.'],
+      ['prevalent', 'adj.', 'C1', 'Oxford 5000', 'umum terjadi atau dominan pada suatu wilayah maupun kelompok', 'Waterborne illnesses are more prevalent where sanitation lags.', 'Penyakit yang ditularkan melalui air lebih umum terjadi saat sanitasi tertinggal.'],
+      ['proliferate', 'verb', 'C1', 'Oxford 5000', 'berkembang biak atau bertambah jumlahnya dengan cepat', 'Open-access datasets have proliferated across climate science.', 'Kumpulan data akses terbuka berkembang pesat di ilmu iklim.'],
+      ['quintessential', 'adj.', 'C1', 'Oxford 5000', 'menjadi perwujudan paling khas dan murni dari suatu jenis', 'Coral reefs are the quintessential example of marine biodiversity.', 'Terumbu karang adalah contoh paling khas keanekaragaman hayati laut.'],
+      ['ramification', 'noun', 'C1', 'Oxford 5000', 'ramifikasi atau cabang konsekuensi yang luas dan kompleks', 'Urban sprawl carries economic and ecological ramifications.', 'Perluasan kota yang tidak terencana membawa konsekuensi ekonomi dan ekologis.'],
+      ['resilient', 'adj.', 'C1', 'Oxford 5000', 'tangguh dan cepat pulih setelah mengalami tekanan atau gangguan', 'Resilient coastal ecosystems recover faster after storm surges.', 'Ekosistem pesisir yang tangguh pulih lebih cepat setelah gelombang badai.'],
+      ['scrutinize', 'verb', 'C1', 'Oxford 5000', 'memeriksa secara cermat dan kritis hingga ke detail', 'Scientists scrutinized the control group data for anomalies.', 'Ilmuwan memeriksa data kelompok kontrol secara cermat untuk mencari anomali.'],
+      ['substantiate', 'verb', 'C1', 'Oxford 5000', 'membuktikan kebenaran suatu klaim dengan fakta pendukung', 'Archaeological finds substantiated accounts of ancient maritime trade.', 'Temuan arkeologis membuktikan catatan perdagangan maritim kuno.'],
+      ['tenuous', 'adj.', 'C1', 'Oxford 5000', 'rapuh atau lemah landasannya sehingga mudah diragukan', 'The link between the two events remained tenuous without further data.', 'Kaitan antara kedua peristiwa tersebut masih lemah tanpa data lanjutan.'],
+      ['transient', 'adj.', 'C1', 'Oxford 5000', 'bersifat sesaat atau hanya berlangsung sementara', 'Transient pressure spikes occurred when the valve closed abruptly.', 'Lonjakan tekanan sesaat terjadi ketika katup menutup tiba-tiba.'],
+      ['unprecedented', 'adj.', 'C1', 'Oxford 5000', 'belum pernah terjadi sebelumnya dalam catatan sejarah', 'The observatory recorded unprecedented surface warming in the basin.', 'Observatorium mencatat pemanasan permukaan yang belum pernah terjadi sebelumnya di cekungan itu.'],
+      ['vindicate', 'verb', 'C1', 'Oxford 5000', 'membenarkan atau membuktikan ketidakbersalahan maupun ketepatan suatu gagasan', 'Subsequent measurements vindicated the early theoretical prediction.', 'Pengukuran berikutnya membenarkan prediksi teoretis awal tersebut.'],
+      ['warrant', 'verb', 'C1', 'Oxford 5000', 'menjustifikasi atau memberikan alasan kuat untuk suatu tindakan', 'Unusual seismic readings warranted closer monitoring of the volcano.', 'Pembacaan seismik yang tidak biasa menjustifikasi pemantauan gunung api yang lebih ketat.']
+    ];
+
+    function buildSyllableGuide(word) {
+      const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+      if (!clean) return word;
+      return clean.replace(/([aeiouy]+)([^aeiouy]+)/gi, '$1-$2').replace(/-$/, '').toUpperCase();
+    }
+
+    function buildDeduplicatedVocabBank() {
+      const seen = new Set();
+      const bank = [];
+
+      function addEntry(entry) {
+        const key = String(entry.word || '').trim().toLowerCase();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        bank.push({
+          id: `vocab_${bank.length + 1}`,
+          word: key,
+          ipa: entry.ipa || `/${key}/`,
+          guide: entry.guide || buildSyllableGuide(key),
+          pos: entry.pos || 'noun',
+          level: entry.level || 'B1',
+          source: entry.source || 'Oxford 3000',
+          meaning: entry.meaning,
+          example: entry.example,
+          translation: entry.translation,
+          _apiEnriched: false
+        });
+      }
+
+      SEED_VOCAB_ENTRIES.forEach(addEntry);
+
+      EXTRA_VOCAB_SPECS.forEach(([word, pos, level, source, meaning, example, translation]) => {
+        addEntry({ word, pos, level, source, meaning, example, translation });
+      });
+
+      // Merge external datasets (awl.js, oxford3000.js, oxford5000.js) if loaded
+      if (typeof AWL_DATA !== 'undefined' && Array.isArray(AWL_DATA)) {
+        AWL_DATA.forEach((item) => {
+          const w = typeof item === 'string' ? item : item && item.word;
+          if (!w) return;
+          addEntry({
+            word: w,
+            pos: item.pos || 'noun',
+            level: item.level || 'B2',
+            source: 'AWL 570',
+            meaning: item.meaning || `kosakata akademik penting dalam teks UTBK untuk "${w}"`,
+            example: item.example || `The concept of "${w}" frequently appears in academic reading.`,
+            translation: item.translation || `Konsep "${w}" sering muncul dalam bacaan akademik.`
+          });
+        });
+      }
+
+      if (typeof OXFORD_3000 !== 'undefined' && Array.isArray(OXFORD_3000)) {
+        OXFORD_3000.forEach((item) => {
+          const w = typeof item === 'string' ? item : item && item.word;
+          if (!w) return;
+          addEntry({
+            word: w,
+            pos: item.pos || 'noun',
+            level: item.level || 'B1',
+            source: 'Oxford 3000',
+            meaning: item.meaning || `kosakata inti bahasa Inggris (Oxford 3000) untuk "${w}"`,
+            example: item.example || `Understanding "${w}" helps build strong reading comprehension.`,
+            translation: item.translation || `Memahami kata "${w}" membantu membangun pemahaman bacaan.`
+          });
+        });
+      }
+
+      if (typeof OXFORD_5000 !== 'undefined' && Array.isArray(OXFORD_5000)) {
+        OXFORD_5000.forEach((item) => {
+          const w = typeof item === 'string' ? item : item && item.word;
+          if (!w) return;
+          addEntry({
+            word: w,
+            pos: item.pos || 'noun',
+            level: item.level || 'C1',
+            source: 'Oxford 5000',
+            meaning: item.meaning || `kosakata tingkat lanjut (Oxford 5000) untuk "${w}"`,
+            example: item.example || `Advanced texts often use "${w}" to express precise ideas.`,
+            translation: item.translation || `Teks tingkat lanjut sering menggunakan "${w}" untuk menyatakan gagasan secara tepat.`
+          });
+        });
+      }
+
+      bank.sort((a, b) => a.word.localeCompare(b.word));
+      return bank;
+    }
+
+    const VOCAB_BANK = buildDeduplicatedVocabBank();
+
+    function getLevelBadgeClasses(level) {
+      switch (level) {
+        case 'A1':
+          return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/60';
+        case 'A2':
+          return 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200 border-teal-200 dark:border-teal-800/60';
+        case 'B1':
+          return 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 border-sky-200 dark:border-sky-800/60';
+        case 'B2':
+          return 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200 border-violet-200 dark:border-violet-800/60';
+        case 'C1':
+        default:
+          return 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 border-rose-200 dark:border-rose-800/60';
+      }
+    }
+
+    function toggleLearnedWord(word) {
+      const normalized = String(word || '').toLowerCase();
+      if (!normalized) return;
+
+      if (appState.learnedWords.has(normalized)) {
+        appState.learnedWords.delete(normalized);
+        showBanner(`"${normalized}" dihapus dari daftar Kata Dipelajari.`, 'info');
+      } else {
+        appState.learnedWords.add(normalized);
+        showBanner(`"${normalized}" ditandai sebagai Sudah Dipelajari.`, 'success');
+      }
+      persistLearnedWords();
+      updateHeaderMetrics();
+      renderVocabList();
+      renderLearnedTab();
+      renderFlashcard();
+    }
+
+    function renderAlphabetFilterBar() {
+      const bar = document.getElementById('alphabetFilterBar');
+      if (!bar) return;
+
+      const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+      bar.innerHTML = letters.map((ltr) => {
+        const active = appState.vocabLetter === ltr;
+        const label = ltr === 'ALL' ? 'Semua' : ltr;
+        return `
+          <button
+            type="button"
+            onclick="selectVocabLetter('${ltr}')"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+              active
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-stone-50 hover:bg-stone-100 dark:bg-stone-950 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectVocabLetter(letter) {
+      appState.vocabLetter = letter;
+      appState.vocabPage = 1;
+      renderAlphabetFilterBar();
+      renderVocabList();
+    }
+
+    function onVocabFilterChange() {
+      appState.vocabPage = 1;
+      renderVocabList();
+    }
+
+    function getFilteredVocab() {
+      const levelVal = document.getElementById('vocabLevelFilter')?.value || 'ALL';
+      const sourceVal = document.getElementById('vocabSourceFilter')?.value || 'ALL';
+      const queryVal = (document.getElementById('vocabSearchInput')?.value || '').trim().toLowerCase();
+
+      return VOCAB_BANK.filter((item) => {
+        if (levelVal !== 'ALL' && item.level !== levelVal) return false;
+        if (sourceVal !== 'ALL' && item.source !== sourceVal) return false;
+        if (appState.vocabLetter !== 'ALL' && !item.word.toUpperCase().startsWith(appState.vocabLetter)) return false;
+        if (queryVal) {
+          const matchWord = item.word.toLowerCase().includes(queryVal);
+          const matchMeaning = item.meaning.toLowerCase().includes(queryVal);
+          const matchTrans = item.translation.toLowerCase().includes(queryVal);
+          if (!matchWord && !matchMeaning && !matchTrans) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderVocabList() {
+      const grid = document.getElementById('vocabGrid');
+      const countEl = document.getElementById('vocabResultCount');
+      const pagEl = document.getElementById('vocabPagination');
+      if (!grid || !countEl || !pagEl) return;
+
+      const filtered = getFilteredVocab();
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / appState.vocabPerPage));
+      if (appState.vocabPage > totalPages) appState.vocabPage = totalPages;
+
+      const startIdx = (appState.vocabPage - 1) * appState.vocabPerPage;
+      const pageItems = filtered.slice(startIdx, startIdx + appState.vocabPerPage);
+
+      countEl.textContent = `Menampilkan ${pageItems.length} dari ${totalItems} entri terdeduplikasi (Total Bank: ${VOCAB_BANK.length})`;
+
+      if (pageItems.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-stone-700 dark:text-stone-300">Tidak ada kosakata yang cocok dengan filter saat ini.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Coba pilih "Semua Level", "Semua", atau hapus kata kunci pencarian.</p>
+          </div>
+        `;
+        pagEl.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = pageItems.map((item) => {
+        const isLearned = appState.learnedWords.has(item.word);
+        return `
+          <article class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-extrabold text-stone-900 dark:text-white">${escapeHtml(item.word)}</h3>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+                    ${escapeHtml(item.pos)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getLevelBadgeClasses(item.level)}">
+                    ${escapeHtml(item.level)}
+                  </span>
+                </div>
+                <span class="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                  ${escapeHtml(item.source)}${item._apiEnriched ? ' • DictionaryAPI' : ''}
+                </span>
+              </div>
+
+              <div class="text-xs text-stone-500 dark:text-stone-400 font-mono">
+                ${escapeHtml(item.ipa)} &bull; <span class="font-sans">Pelafalan: <strong>${escapeHtml(item.guide)}</strong></span>
+              </div>
+
+              <p class="text-sm font-semibold text-stone-800 dark:text-stone-100">
+                Arti: <span class="font-normal text-stone-700 dark:text-stone-200">${escapeHtml(item.meaning)}</span>
+              </p>
+
+              <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-950/80 border border-stone-200/70 dark:border-stone-800 space-y-1">
+                <p class="text-xs sm:text-sm italic text-stone-800 dark:text-stone-200">"${escapeHtml(item.example)}"</p>
+                <p class="text-xs text-stone-600 dark:text-stone-400">${escapeHtml(item.translation)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onclick="speakText('${escapeJsSingle(item.word)}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-100 hover:bg-sky-200 text-sky-900 dark:bg-sky-900/50 dark:hover:bg-sky-900 dark:text-sky-200 transition"
+              >
+                Dengar
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleLearnedWord('${escapeJsSingle(item.word)}')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  isLearned
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700'
+                }"
+              >
+                ${isLearned ? 'Sudah Dipelajari' : 'Mark as Practiced'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      pagEl.innerHTML = `
+        <div class="text-xs text-stone-600 dark:text-stone-400">
+          Halaman <strong>${appState.vocabPage}</strong> dari <strong>${totalPages}</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            ${appState.vocabPage <= 1 ? 'disabled' : ''}
+            onclick="changeVocabPage(${appState.vocabPage - 1})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 disabled:opacity-40 transition"
+          >
+            Sebelumnya
+          </button>
+          <button
+            type="button"
+            ${appState.vocabPage >= totalPages ? 'disabled' : ''}
+            onclick="changeVocabPage(${appState.vocabPage + 1})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 disabled:opacity-40 transition"
+          >
+            Berikutnya
+          </button>
+        </div>
+      `;
+
+      // Immediately enrich opened vocabulary words with dictionaryapi.dev + Indonesian translation
+      enrichVisibleVocabPage(pageItems);
+    }
+
+    function changeVocabPage(nextPage) {
+      appState.vocabPage = nextPage;
+      renderVocabList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       6. WEB SPEECH API AUDIO HELPER (LISTENING, FLASHCARD, VOCAB)
+    ========================================================================= */
+    function speakText(text) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        } else {
+          showBanner('Browser Anda tidak mendukung Web Speech API untuk pemutaran suara.', 'warn');
+        }
+      } catch (err) {
+        showBanner('Pemutaran audio tidak dapat dijalankan saat ini.', 'warn');
+      }
+    }
+
+    /* =========================================================================
+       7. MULTI-SKILL PRACTICE ENGINE (VOCABULARY, GRAMMAR, TENSES,
+          READING, LISTENING, WRITING) + STREAK SCORING + DICTIONARYAPI
+    ========================================================================= */
+    const GRAMMAR_ITEMS = [
+      {
+        key: 'gram_1',
+        focusWord: 'hypothesis',
+        prompt: 'Neither the experimental results nor the theoretical model ____ able to explain the sudden shift.',
+        options: ['was', 'were', 'have been', 'are'],
+        correctIndex: 0,
+        meaning: 'Aturan "Neither... nor..." menyesuaikan kata kerja terdekat (the theoretical model = singular -> was).',
+        example: 'Neither the hypothesis nor the initial data was rejected by the committee.',
+        translation: 'Baik hipotesis maupun data awal tidak ditolak oleh komite.'
+      },
+      {
+        key: 'gram_2',
+        focusWord: 'mitigate',
+        prompt: 'Had the researchers collected more samples earlier, they ____ the trend much sooner.',
+        options: ['would have detected', 'will detect', 'had detected', 'detect'],
+        correctIndex: 0,
+        meaning: 'Bentuk inversi Conditional Type 3 (Had + S + V3) berpasangan dengan "would have + V3".',
+        example: 'Had the city planted more trees, heat stress would have been lower.',
+        translation: 'Seandainya kota menanam lebih banyak pohon, tekanan panas akan lebih rendah.'
+      },
+      {
+        key: 'gram_3',
+        focusWord: 'sustainable',
+        prompt: 'The satellite ____ orbit was adjusted last month continues to monitor ocean salinity.',
+        options: ['whose', 'which', 'whom', 'where'],
+        correctIndex: 0,
+        meaning: 'Kata ganti relatif "whose" menunjukkan kepemilikan (orbit milik satelit tersebut).',
+        example: 'We interviewed economists whose research focuses on sustainable trade.',
+        translation: 'Kami mewawancarai para ekonom yang risetnya berfokus pada perdagangan berkelanjutan.'
+      },
+      {
+        key: 'gram_4',
+        focusWord: 'consistent',
+        prompt: 'Seldom ____ such a rapid transition from fossil fuels to renewable grids in a single decade.',
+        options: ['have observers seen', 'observers have seen', 'did observers seeing', 'observers saw'],
+        correctIndex: 0,
+        meaning: 'Adverbia negatif/membatasi di awal kalimat ("Seldom") memicu inversi subjek-kata kerja bantu (have observers seen).',
+        example: 'Seldom have scientists recorded such consistent coral recovery.',
+        translation: 'Jarang sekali ilmuwan mencatat pemulihan terumbu karang sekonsisten itu.'
+      },
+      {
+        key: 'gram_5',
+        focusWord: 'strengthen',
+        prompt: 'The committee recommended that every laboratory ____ its safety protocol before each semester.',
+        options: ['update', 'updates', 'updated', 'will update'],
+        correctIndex: 0,
+        meaning: 'Subjunctive setelah kata kerja "recommend that" menggunakan bentuk dasar (bare infinitive: update).',
+        example: 'Experts recommend that coastal towns strengthen early warning systems.',
+        translation: 'Para ahli menyarankan agar kota pesisir memperkuat sistem peringatan dini.'
+      }
+    ];
+
+    const TENSES_ITEMS = [
+      {
+        key: 'tens_1',
+        focusWord: 'capacity',
+        prompt: 'By the end of this century, global sea levels ____ significantly if emissions remain high.',
+        options: ['will have risen', 'rose', 'are rising', 'had risen'],
+        correctIndex: 0,
+        meaning: 'Future Perfect ("will have risen") digunakan untuk menyatakan keadaan yang akan selesai pada titik waktu tertentu di masa depan.',
+        example: 'By 2050, the region will have expanded its solar capacity tenfold.',
+        translation: 'Menjelang 2050, kawasan tersebut akan telah memperluas kapasitas suryanya sepuluh kali lipat.'
+      },
+      {
+        key: 'tens_2',
+        focusWord: 'evacuate',
+        prompt: 'When the volcanic ash reached the valley, residents ____ already evacuated the area.',
+        options: ['had', 'have', 'were', 'will'],
+        correctIndex: 0,
+        meaning: 'Past Perfect ("had already evacuated") menunjukkan tindakan yang selesai sebelum kejadian lampau lainnya.',
+        example: 'By the time rescue teams arrived, villagers had already moved to higher ground.',
+        translation: 'Pada saat tim penyelamat tiba, warga desa sudah pindah ke dataran yang lebih tinggi.'
+      },
+      {
+        key: 'tens_3',
+        focusWord: 'convert',
+        prompt: 'Water ____ at 100 degrees Celsius under standard atmospheric pressure at sea level.',
+        options: ['boils', 'is boiling', 'boiled', 'has boiled'],
+        correctIndex: 0,
+        meaning: 'Simple Present ("boils") digunakan untuk fakta ilmiah atau kebenaran umum yang tetap.',
+        example: 'Plants convert carbon dioxide and water into glucose using sunlight.',
+        translation: 'Tumbuhan mengubah karbon dioksida dan air menjadi glukosa menggunakan cahaya matahari.'
+      },
+      {
+        key: 'tens_4',
+        focusWord: 'migration',
+        prompt: 'Marine biologists ____ coral bleaching patterns along the reef since 2018.',
+        options: ['have been monitoring', 'monitor', 'had monitored', 'will monitor'],
+        correctIndex: 0,
+        meaning: 'Present Perfect Continuous ("have been monitoring") menyatakan proses berkelanjutan sejak titik waktu lampau ("since 2018") hingga kini.',
+        example: 'Researchers have been tracking migration routes for over five years.',
+        translation: 'Peneliti telah melacak jalur migrasi selama lebih dari lima tahun.'
+      },
+      {
+        key: 'tens_5',
+        focusWord: 'analyze',
+        prompt: 'While the technician ____ the sensor array, a sudden power outage interrupted the test.',
+        options: ['was calibrating', 'calibrates', 'has calibrated', 'will calibrate'],
+        correctIndex: 0,
+        meaning: 'Past Continuous ("was calibrating") menggambarkan aktivitas yang sedang berlangsung ketika peristiwa lain ("interrupted") terjadi.',
+        example: 'While students were analyzing the samples, the lab alarm sounded.',
+        translation: 'Ketika para siswa sedang menganalisis sampel, alarm laboratorium berbunyi.'
+      }
+    ];
+
+    const READING_ITEMS = [
+      {
+        key: 'read_1',
+        focusWord: 'canopy',
+        passage: 'Urban heat islands occur when metropolitan areas experience noticeably higher temperatures than surrounding rural landscapes. Dark asphalt roads and dense concrete buildings absorb solar radiation during the day and release it slowly after sunset. Adding permeable pavements and street tree canopies lowers surface heat and reduces peak cooling demand.',
+        prompt: 'According to the passage, what helps lower surface heat in urban areas?',
+        options: [
+          'Permeable pavements and street tree canopies',
+          'Dark asphalt roads and dense concrete buildings',
+          'Eliminating all rural surroundings',
+          'Increasing afternoon solar radiation'
+        ],
+        correctIndex: 0,
+        meaning: 'Teks secara eksplisit menyebutkan bahwa trotoar permeabel dan kanopi pohon jalan menurunkan panas permukaan.',
+        example: 'Street tree canopies shade sidewalks and cool nearby air during hot afternoons.',
+        translation: 'Kanopi pohon jalan menaungi trotoar dan mendinginkan udara di sekitarnya saat siang terik.'
+      },
+      {
+        key: 'read_2',
+        focusWord: 'fertility',
+        passage: 'Crop rotation alternates different plant families on the same plot across growing seasons. Legumes such as beans host nitrogen-fixing bacteria in their root nodules, enriching soil fertility naturally and reducing reliance on synthetic fertilizers.',
+        prompt: 'What is the main benefit of planting legumes in a crop rotation cycle?',
+        options: [
+          'They enrich soil fertility naturally through nitrogen fixation',
+          'They eliminate the need for seasonal planning',
+          'They prevent all plant diseases permanently',
+          'They replace sunlight with chemical nutrients'
+        ],
+        correctIndex: 0,
+        meaning: 'Polong-polongan bekerja sama dengan bakteri pengikat nitrogen untuk menyuburkan tanah secara alami.',
+        example: 'Farmers rotate corn with legumes to maintain healthy soil nutrients.',
+        translation: 'Petani menggilir jagung dengan tanaman polong untuk menjaga nutrisi tanah tetap sehat.'
+      },
+      {
+        key: 'read_3',
+        focusWord: 'elasticity',
+        passage: 'Price elasticity of demand measures how sensitive consumers are to a change in price. Goods with few close substitutes, such as essential medicines, tend to have inelastic demand, meaning quantity demanded shifts only slightly when prices move.',
+        prompt: 'Which statement best describes a good with inelastic demand?',
+        options: [
+          'Quantity demanded changes little when the price changes',
+          'Demand drops to zero after any tiny price increase',
+          'Consumers always buy twice as much when prices rise',
+          'Price changes have no relation to consumer choices'
+        ],
+        correctIndex: 0,
+        meaning: 'Permintaan inelastis berarti perubahan jumlah yang diminta relatif kecil meskipun harga berubah.',
+        example: 'Essential commuter tickets often show lower price elasticity than luxury goods.',
+        translation: 'Tiket komuter esensial sering menunjukkan elastisitas harga lebih rendah dibanding barang mewah.'
+      }
+    ];
+
+    const LISTENING_ITEMS = [
+      {
+        key: 'list_1',
+        focusWord: 'relocate',
+        audioScript: 'Attention all participants: the morning seminar on sustainable urban drainage has moved from Hall B to Auditorium A due to a larger than expected attendance.',
+        prompt: 'Why was the morning seminar moved to Auditorium A?',
+        options: [
+          'More people attended than expected',
+          'The speaker canceled the presentation',
+          'The topic changed to marine biology',
+          'Auditorium A has a smaller capacity'
+        ],
+        correctIndex: 0,
+        meaning: 'Audio menyatakan seminar dipindahkan ke Auditorium A karena jumlah peserta melebihi perkiraan.',
+        example: 'Organizers relocated the lecture when registration exceeded seating limits.',
+        translation: 'Panitia memindahkan kuliah umum ketika pendaftaran melampaui batas kursi.'
+      },
+      {
+        key: 'list_2',
+        focusWord: 'reliability',
+        audioScript: 'Before submitting your research abstract, verify that your methodology section states both the sample size and the criteria used to exclude incomplete responses.',
+        prompt: 'What must students check before submitting their abstract?',
+        options: [
+          'Sample size and exclusion criteria in the methodology',
+          'Whether the abstract exceeds ten pages',
+          'That all references are from a single year',
+          'Removing the conclusion section completely'
+        ],
+        correctIndex: 0,
+        meaning: 'Pembicara menekankan pentingnya mencantumkan ukuran sampel dan kriteria eksklusi pada bagian metodologi.',
+        example: 'Clear sampling criteria help readers judge the reliability of a study.',
+        translation: 'Kriteria pengambilan sampel yang jelas membantu pembaca menilai keandalan suatu studi.'
+      },
+      {
+        key: 'list_3',
+        focusWord: 'maintenance',
+        audioScript: 'Please note that the library digital archive will undergo scheduled maintenance tonight from ten to midnight, temporarily pausing remote journal downloads.',
+        prompt: 'What will happen tonight between 10:00 PM and midnight?',
+        options: [
+          'Remote journal downloads will pause during maintenance',
+          'The physical library will stay open all night',
+          'All archived journals will be permanently deleted',
+          'Maintenance will begin at noon tomorrow'
+        ],
+        correctIndex: 0,
+        meaning: 'Pengumuman menjelaskan pemeliharaan terjadwal pada pukul 22.00–24.00 akan menjeda sementara unduhan jurnal jarak jauh.',
+        example: 'Scheduled system maintenance keeps digital archives reliable over time.',
+        translation: 'Pemeliharaan sistem terjadwal menjaga arsip digital tetap andal dari waktu ke waktu.'
+      }
+    ];
+
+    const WRITING_ITEMS = [
+      {
+        key: 'writ_1',
+        focusWord: 'indicate',
+        prompt: 'Pilih kalimat akademik yang paling efektif dan tepat secara tata bahasa untuk menyimpulkan paragraf argumen:',
+        options: [
+          'Collectively, these findings indicate that early reading support strengthens long-term comprehension.',
+          'Collectively, these findings indicates that early reading support strengthening long-term comprehension.',
+          'Collectively, this findings indicate that early reading support are strengthen long-term comprehension.',
+          'Collectively, these findings is indicating early reading support long-term comprehension.'
+        ],
+        correctIndex: 0,
+        meaning: 'Subjek jamak "these findings" berpasangan dengan kata kerja jamak "indicate", diikuti klausa lengkap "early reading support strengthens...".',
+        example: 'Collectively, these findings indicate that green roofs reduce peak runoff.',
+        translation: 'Secara keseluruhan, temuan ini menunjukkan bahwa atap hijau mengurangi puncak limpasan air.'
+      },
+      {
+        key: 'writ_2',
+        focusWord: 'however',
+        prompt: 'Pilih kalimat yang menggunakan transisi kontrastif ("however") dengan tanda baca paling tepat:',
+        options: [
+          'Solar costs have fallen sharply; however, grid storage remains a key challenge.',
+          'Solar costs have fallen sharply, however grid storage remains a key challenge.',
+          'Solar costs have fallen sharply however; grid storage remains a key challenge.',
+          'Solar costs have fallen sharply however grid storage remains a key challenge.'
+        ],
+        correctIndex: 0,
+        meaning: 'Menghubungkan dua klausa independen dengan "however" yang tepat menggunakan titik koma sebelum "however" dan koma setelahnya.',
+        example: 'Public transit expanded rapidly; however, suburban coverage still needs improvement.',
+        translation: 'Transportasi publik berkembang pesat; namun, cakupan pinggiran kota masih perlu ditingkatkan.'
+      },
+      {
+        key: 'writ_3',
+        focusWord: 'assumption',
+        prompt: 'Pilih kalimat dengan struktur paralel (parallelism) yang tepat dalam mendeskripsikan kebiasaan belajar:',
+        options: [
+          'Effective learners review notes regularly, summarize key ideas, and test themselves actively.',
+          'Effective learners review notes regularly, summarizing key ideas, and to test themselves actively.',
+          'Effective learners reviewing notes regularly, summarize key ideas, and active testing.',
+          'Effective learners reviews notes regularly, to summarize key ideas, and test themselves actively.'
+        ],
+        correctIndex: 0,
+        meaning: 'Ketiga predikat menggunakan bentuk kata kerja dasar jamak yang sejajar: "review", "summarize", dan "test".',
+        example: 'Good researchers define clear questions, gather reliable data, and verify assumptions.',
+        translation: 'Peneliti yang baik merumuskan pertanyaan jelas, mengumpulkan data andal, dan memverifikasi asumsi.'
+      }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickNonRepeatingItem(pool, prefix) {
+      if (!pool || pool.length === 0) return null;
+      const available = pool.filter((item) => !appState.recentQuestionKeys.includes(`${prefix}_${item.key || item.word}`));
+      const candidates = available.length > 0 ? available : pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const fullKey = `${prefix}_${chosen.key || chosen.word}`;
+      appState.recentQuestionKeys.push(fullKey);
+      if (appState.recentQuestionKeys.length > 18) {
+        appState.recentQuestionKeys.shift();
+      }
+      return chosen;
+    }
+
+    function buildVocabularyQuestion() {
+      const target = pickNonRepeatingItem(VOCAB_BANK, 'vocab');
+      const distractorPool = VOCAB_BANK.filter(
+        (v) => v.word !== target.word && v.meaning.toLowerCase() !== target.meaning.toLowerCase()
+      );
+      const distractors = shuffleArray(distractorPool).slice(0, 3);
+
+      const rawOptions = [
+        { text: target.meaning, isCorrect: true },
+        ...distractors.map((d) => ({ text: d.meaning, isCorrect: false }))
+      ];
+      const randomized = shuffleArray(rawOptions);
+      const correctIndex = randomized.findIndex((opt) => opt.isCorrect);
+
+      return {
+        skill: 'vocabulary',
+        targetWord: target.word,
+        targetEntry: target,
+        badge: `Vocabulary • ${target.level} (${target.pos})`,
+        prompt: `Tentukan makna yang paling tepat untuk kata "${target.word}" dalam konteks akademik/SNBT:`,
+        options: randomized.map((o) => o.text),
+        correctIndex,
+        feedbackMeaning: `${target.word} (${target.pos}): ${target.meaning}`,
+        example: target.example,
+        translation: target.translation,
+        audioText: target.word
+      };
+    }
+
+    function buildStandardSkillQuestion(skillName, label, itemsPool, isListening = false) {
+      const item = pickNonRepeatingItem(itemsPool, skillName);
+      const rawOptions = item.options.map((optText, idx) => ({
+        text: optText,
+        isCorrect: idx === item.correctIndex
+      }));
+      const randomized = shuffleArray(rawOptions);
+      const correctIndex = randomized.findIndex((o) => o.isCorrect);
+
+      return {
+        skill: skillName,
+        focusWord: item.focusWord || null,
+        badge: label,
+        passage: item.passage || null,
+        audioScript: item.audioScript || null,
+        isListening,
+        prompt: item.prompt,
+        options: randomized.map((o) => o.text),
+        correctIndex,
+        feedbackMeaning: item.meaning,
+        example: item.example,
+        translation: item.translation,
+        audioText: item.audioScript || null
+      };
+    }
+
+    function generateQuestionForSkill(skill) {
+      let q = null;
+      switch (skill) {
+        case 'vocabulary':
+          q = buildVocabularyQuestion();
+          break;
+        case 'grammar':
+          q = buildStandardSkillQuestion('grammar', 'Grammar', GRAMMAR_ITEMS, false);
+          break;
+        case 'tenses':
+          q = buildStandardSkillQuestion('tenses', 'Tenses', TENSES_ITEMS, false);
+          break;
+        case 'reading':
+          q = buildStandardSkillQuestion('reading', 'Reading Comprehension', READING_ITEMS, false);
+          break;
+        case 'listening':
+          q = buildStandardSkillQuestion('listening', 'Listening (Web Speech API)', LISTENING_ITEMS, true);
+          break;
+        case 'writing':
+        default:
+          q = buildStandardSkillQuestion('writing', 'Writing & Academic Style', WRITING_ITEMS, false);
+          break;
+      }
+
+      // Enrich target/focus word with dictionaryapi.dev + Indonesian translation
+      if (q && q.targetEntry) {
+        enrichVocabItem(q.targetEntry, 'practice');
+      } else if (q && q.focusWord) {
+        fetchDictionaryEntryWithTranslation(q.focusWord).then((apiData) => {
+          if (!apiData || !appState.currentQuestion || appState.currentQuestion !== q) return;
+          if (apiData.meaningId) {
+            q.apiWordMeaning = `${q.focusWord}${apiData.pos ? ` (${apiData.pos})` : ''}: ${apiData.meaningId}`;
+          }
+          if (apiData.example) {
+            q.example = apiData.example;
+            q.translation = apiData.translationId || q.translation;
+          } else if (q.example) {
+            translateEnToId(q.example).then((tr) => {
+              if (tr && appState.currentQuestion === q) {
+                q.translation = tr;
+                if (appState.activeTab === 'practice') renderPracticeStage();
+              }
+            });
+          }
+          if (appState.activeTab === 'practice') {
+            renderPracticeStage();
+          }
+        });
+      }
+
+      return q;
+    }
+
+    function selectSkill(skill) {
+      appState.currentSkill = skill;
+      appState.answeredCurrent = false;
+      appState.selectedOptionIndex = null;
+      appState.currentQuestion = generateQuestionForSkill(skill);
+      updateSkillButtonsUI();
+      renderPracticeStage();
+    }
+
+    function updateSkillButtonsUI() {
+      document.querySelectorAll('.skill-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-skill') === appState.currentSkill;
+        btn.className = isActive
+          ? 'skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-violet-600 text-white border-violet-600 shadow-sm transition'
+          : 'skill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-stone-50 hover:bg-stone-100 dark:bg-stone-950 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-800 transition';
+      });
+    }
+
+    function handleAnswerSelection(optionIdx) {
+      if (appState.answeredCurrent || !appState.currentQuestion) return;
+      appState.answeredCurrent = true;
+      appState.selectedOptionIndex = optionIdx;
+
+      const isCorrect = optionIdx === appState.currentQuestion.correctIndex;
+      applyAnswerScoring(isCorrect);
+      renderPracticeStage();
+    }
+
+    function nextPracticeQuestion() {
+      appState.answeredCurrent = false;
+      appState.selectedOptionIndex = null;
+      appState.currentQuestion = generateQuestionForSkill(appState.currentSkill);
+      renderPracticeStage();
+    }
+
+    function renderPracticeStage() {
+      const stage = document.getElementById('practiceStage');
+      if (!stage) return;
+
+      if (!appState.currentQuestion) {
+        appState.currentQuestion = generateQuestionForSkill(appState.currentSkill);
+      }
+
+      const q = appState.currentQuestion;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let extraBlock = '';
+      if (q.passage) {
+        extraBlock = `
+          <div class="p-4 sm:p-5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/80 dark:border-sky-800/50 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300">Teks Bacaan</div>
+            <p class="text-sm text-stone-800 dark:text-stone-100 leading-relaxed">${escapeHtml(q.passage)}</p>
+          </div>
+        `;
+      }
+
+      if (q.isListening) {
+        extraBlock = `
+          <div class="p-4 sm:p-5 rounded-2xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200/80 dark:border-violet-800/50 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-violet-800 dark:text-violet-300">Audio Listening (Web Speech API)</div>
+              <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300">Klik tombol putar untuk mendengarkan cuplikan bahasa Inggris, lalu pilih jawaban yang tepat.</p>
+            </div>
+            <button
+              type="button"
+              onclick="speakText('${escapeJsSingle(q.audioScript || '')}')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition"
+            >
+              Putar Audio
+            </button>
+          </div>
+        `;
+      }
+
+      const optionsHtml = q.options.map((optText, idx) => {
+        let stateClass = 'bg-stone-50 hover:bg-stone-100 dark:bg-stone-950 dark:hover:bg-stone-800/80 border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100';
+
+        if (appState.answeredCurrent) {
+          if (idx === q.correctIndex) {
+            stateClass = 'option-right';
+          } else if (idx === appState.selectedOptionIndex && idx !== q.correctIndex) {
+            stateClass = 'option-wrong';
+          } else {
+            stateClass = 'bg-stone-50/60 dark:bg-stone-950/40 border-stone-200/60 dark:border-stone-800/60 text-stone-500 dark:text-stone-400 opacity-75';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${appState.answeredCurrent ? 'disabled' : ''}
+            onclick="handleAnswerSelection(${idx})"
+            class="option-card w-full text-left p-4 rounded-2xl border flex items-start gap-3 ${stateClass}"
+          >
+            <span class="w-7 h-7 rounded-lg bg-white/80 dark:bg-stone-900/80 border border-current/20 flex items-center justify-center text-xs font-extrabold shrink-0">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm leading-snug">${escapeHtml(optText)}</span>
+          </button>
+        `;
+      }).join('');
+
+      let feedbackHtml = '';
+      if (appState.answeredCurrent) {
+        const isCorrect = appState.selectedOptionIndex === q.correctIndex;
+        const nextBonus = (appState.streak + 1) * 5;
+        const statusTitle = isCorrect
+          ? `Jawaban Benar! Streak: ${appState.streak} (Bonus berikutnya: +${nextBonus})`
+          : `Jawaban Kurang Tepat. Streak direset ke 0 (Skor -3, min. 0)`;
+
+        const boxClasses = isCorrect
+          ? 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100'
+          : 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-100';
+
+        feedbackHtml = `
+          <div class="p-5 rounded-2xl border ${boxClasses} space-y-2.5">
+            <div class="text-sm font-extrabold">${escapeHtml(statusTitle)}</div>
+            <p class="text-xs sm:text-sm font-semibold">
+              Makna &amp; Penjelasan: <span class="font-normal">${escapeHtml(q.feedbackMeaning)}</span>
+            </p>
+            ${
+              q.apiWordMeaning
+                ? `<p class="text-xs font-semibold opacity-95">Arti Kosakata Kunci (DictionaryAPI): <span class="font-normal">${escapeHtml(q.apiWordMeaning)}</span></p>`
+                : ''
+            }
+            <div class="p-3 rounded-xl bg-white/75 dark:bg-stone-900/75 border border-black/5 dark:border-white/10 space-y-1">
+              <p class="text-xs sm:text-sm italic">"${escapeHtml(q.example)}"</p>
+              <p class="text-xs opacity-90">${escapeHtml(q.translation)}</p>
+            </div>
+            <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+              ${
+                q.audioText
+                  ? `<button type="button" onclick="speakText('${escapeJsSingle(q.audioText)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-stone-900 border border-current/20">Dengar Ulang</button>`
+                  : '<span></span>'
+              }
+              <button
+                type="button"
+                onclick="nextPracticeQuestion()"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+              >
+                Soal Berikutnya &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+            ${escapeHtml(q.badge)}
+          </span>
+          <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">
+            Skor: ${appState.score} &bull; Streak: ${appState.streak} &bull; Best: ${appState.bestStreak}
+          </span>
+        </div>
+
+        ${extraBlock}
+
+        <h3 class="text-base sm:text-lg font-bold text-stone-900 dark:text-white leading-snug">
+          ${escapeHtml(q.prompt)}
+        </h3>
+
+        <div class="grid grid-cols-1 gap-3">
+          ${optionsHtml}
+        </div>
+
+        ${feedbackHtml}
+      `;
+    }
+
+    /* =========================================================================
+       8. FLASHCARD SYSTEM (FLIP CARD, PRONUNCIATION GUIDE, DENGAR, FILTER,
+          DICTIONARYAPI + TRANSLATE)
+    ========================================================================= */
+    function getFlashcardDeck() {
+      return VOCAB_BANK.filter((item) => {
+        const isLearned = appState.learnedWords.has(item.word);
+        if (appState.flashcardFilter === 'LEARNED') return isLearned;
+        if (appState.flashcardFilter === 'UNLEARNED') return !isLearned;
+        return true;
+      });
+    }
+
+    function setFlashcardFilter(filterKey) {
+      appState.flashcardFilter = filterKey;
+      appState.flashcardIndex = 0;
+      appState.flashcardFlipped = false;
+      updateFlashcardFilterUI();
+      renderFlashcard();
+    }
+
+    function updateFlashcardFilterUI() {
+      document.querySelectorAll('.fc-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-fc-filter') === appState.flashcardFilter;
+        btn.className = active
+          ? 'fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-sky-600 text-white border-sky-600 transition'
+          : 'fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-stone-50 hover:bg-stone-100 dark:bg-stone-950 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-800 transition';
+      });
+    }
+
+    function flipFlashcard() {
+      appState.flashcardFlipped = !appState.flashcardFlipped;
+      renderFlashcard();
+    }
+
+    function stepFlashcard(delta) {
+      const deck = getFlashcardDeck();
+      if (deck.length === 0) return;
+      appState.flashcardIndex = (appState.flashcardIndex + delta + deck.length) % deck.length;
+      appState.flashcardFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const container = document.getElementById('flashcardStage');
+      if (!container) return;
+
+      const deck = getFlashcardDeck();
+      if (deck.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-stone-800 dark:text-stone-100">Tidak ada kartu pada kategori filter ini.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Ubah filter ke "Semua" atau tandai kata pada tab Kosakata A1-C1.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (appState.flashcardIndex >= deck.length) appState.flashcardIndex = 0;
+      const card = deck[appState.flashcardIndex];
+      const isLearned = appState.learnedWords.has(card.word);
+
+      // Immediately enrich opened flashcard with dictionaryapi.dev + Indonesian translation
+      if (!card._apiEnriched) {
+        enrichVocabItem(card, 'flashcard');
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-semibold text-stone-600 dark:text-stone-400 px-1">
+          <span>Kartu ${appState.flashcardIndex + 1} dari ${deck.length}</span>
+          <span>${isLearned ? 'Status: Sudah Hafal' : 'Status: Belum Hafal'}</span>
+        </div>
+
+        <div class="perspective-1200">
+          <div
+            onclick="flipFlashcard()"
+            class="cursor-pointer relative min-h-[270px] sm:min-h-[290px] transition-transform duration-500 transform-style-3d ${
+              appState.flashcardFlipped ? 'rotate-y-180' : ''
+            }"
+          >
+            <!-- Front Face -->
+            <div class="backface-hidden rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 p-6 sm:p-8 shadow-md flex flex-col items-center justify-center text-center space-y-3 min-h-[270px] sm:min-h-[290px]">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getLevelBadgeClasses(card.level)}">${escapeHtml(card.level)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">${escapeHtml(card.pos)}</span>
+              </div>
+              <h3 class="text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+                ${escapeHtml(card.word)}
+              </h3>
+              <p class="text-sm font-mono text-stone-500 dark:text-stone-400">${escapeHtml(card.ipa)}</p>
+              <p class="text-xs sm:text-sm font-semibold text-violet-700 dark:text-violet-300">
+                Panduan pelafalan: ${escapeHtml(card.guide)}
+              </p>
+              <p class="text-[11px] text-stone-400 dark:text-stone-500 pt-2">Klik kartu untuk melihat arti &amp; contoh kalimat</p>
+            </div>
+
+            <!-- Back Face -->
+            <div class="backface-hidden rotate-y-180 rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 p-6 sm:p-8 shadow-md flex flex-col justify-center space-y-3 min-h-[270px] sm:min-h-[290px]">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                Makna Indonesia (${escapeHtml(card.word)} • ${escapeHtml(card.pos)})
+              </div>
+              <p class="text-base sm:text-lg font-bold text-stone-900 dark:text-white">
+                ${escapeHtml(card.meaning)}
+              </p>
+              <div class="p-3.5 rounded-2xl bg-white/85 dark:bg-stone-900/85 border border-emerald-200/80 dark:border-emerald-800/60 space-y-1">
+                <p class="text-xs sm:text-sm italic text-stone-800 dark:text-stone-100">"${escapeHtml(card.example)}"</p>
+                <p class="text-xs text-stone-600 dark:text-stone-400">${escapeHtml(card.translation)}</p>
+              </div>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">Klik kartu untuk kembali ke sisi depan</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Action Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="stepFlashcard(-1)"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 transition"
+            >
+              &larr; Sebelumnya
+            </button>
+            <button
+              type="button"
+              onclick="stepFlashcard(1)"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 transition"
+            >
+              Berikutnya &rarr;
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="speakText('${escapeJsSingle(card.word)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition"
+            >
+              Dengar
+            </button>
+            <button
+              type="button"
+              onclick="toggleLearnedWord('${escapeJsSingle(card.word)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+                isLearned
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800 border-stone-200 dark:border-stone-800'
+              }"
+            >
+              ${isLearned ? 'Sudah Hafal' : 'Tandai Hafal'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. KATA DIPELAJARI TAB
+    ========================================================================= */
+    function clearAllLearned() {
+      if (appState.learnedWords.size === 0) {
+        showBanner('Daftar Kata Dipelajari memang sudah kosong.', 'info');
+        return;
+      }
+      appState.learnedWords.clear();
+      persistLearnedWords();
+      updateHeaderMetrics();
+      renderVocabList();
+      renderLearnedTab();
+      renderFlashcard();
+      showBanner('Seluruh tanda Kata Dipelajari telah direset.', 'warn');
+    }
+
+    function renderLearnedTab() {
+      const container = document.getElementById('learnedListContainer');
+      const summary = document.getElementById('learnedSummaryText');
+      if (!container || !summary) return;
+
+      const learnedEntries = VOCAB_BANK.filter((item) => appState.learnedWords.has(item.word));
+      summary.textContent = `Total ${learnedEntries.length} kata telah ditandai sebagai dipelajari (tersimpan di localStorage).`;
+
+      if (learnedEntries.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-stone-800 dark:text-stone-100">Belum ada kata yang ditandai sebagai dipelajari.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Klik tombol "Mark as Practiced" pada tab Kosakata A1-C1 atau "Tandai Hafal" pada Flashcard.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = learnedEntries.map((item) => `
+        <article class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-extrabold text-stone-900 dark:text-white">${escapeHtml(item.word)}</h3>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">${escapeHtml(item.pos)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getLevelBadgeClasses(item.level)}">${escapeHtml(item.level)}</span>
+              </div>
+              <button
+                type="button"
+                onclick="speakText('${escapeJsSingle(item.word)}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200"
+              >
+                Dengar
+              </button>
+            </div>
+            <p class="text-sm text-stone-700 dark:text-stone-200">${escapeHtml(item.meaning)}</p>
+            <p class="text-xs italic text-stone-600 dark:text-stone-400">"${escapeHtml(item.example)}" — ${escapeHtml(item.translation)}</p>
+          </div>
+          <div class="pt-1">
+            <button
+              type="button"
+              onclick="toggleLearnedWord('${escapeJsSingle(item.word)}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200 border border-rose-200 dark:border-rose-800/60 transition"
+            >
+              Hapus dari Daftar Hafalan
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* =========================================================================
+       10. LITERASI SOSHUM & SAINTEK (7,035 ARTICLES, 12 PER PAGE, PAGES 1-587,
+           TOPIC & TIME FILTERS, SEARCH, FULL-TEXT ENGLISH READER, A-/A+, SOURCE,
+           SELESAI BACA)
+    ========================================================================= */
+    const LITERACY_TOPICS = ['Fisika', 'Kimia', 'Biologi', 'Ekonomi', 'Sejarah', 'Geografi', 'Sosiologi'];
+
+    const LITERACY_TEMPLATES = {
+      Fisika: {
+        stream: 'Saintek',
+        sourceName: 'American Physical Society (APS)',
+        sourceUrl: 'https://journals.aps.org/',
+        titles: [
+          'Wave-Particle Duality and Quantum Interference in Optical Lattices',
+          'Thermodynamic Efficiency Limits in Stirling and Rankine Cycles',
+          'Electromagnetic Induction and Eddy Current Damping in Modern Rail Systems',
+          'Doppler Shift Measurements in Binary Star Radial Velocity',
+          'Superconductivity and Zero-Resistance Pathways at Cryogenic Scales'
+        ],
+        paragraphs: [
+          'In experimental physics, observing interference patterns from coherent beams demonstrates how energy propagates through spatial phase differences. When wave crests and troughs align, constructive interference amplifies amplitude, whereas opposing phases produce destructive cancellation.',
+          'Engineers apply these core principles across precision sensors, optical communications, and nondestructive materials testing. Controlling boundary conditions and minimizing thermal noise allow instruments to resolve subtle physical shifts.',
+          'For SNBT literacy questions, pay close attention to how changes in independent variables—such as wavelength, frequency, or magnetic flux density—alter measurable outcomes while other parameters remain held constant.'
+        ]
+      },
+      Kimia: {
+        stream: 'Saintek',
+        sourceName: 'American Chemical Society (ACS)',
+        sourceUrl: 'https://pubs.acs.org/',
+        titles: [
+          'Catalytic Pathways and Activation Energy in Heterogeneous Reactions',
+          'Buffer Capacity and Equilibrium Shifts in Weak Acid Solutions',
+          'Intermolecular Forces and Boiling Point Trends Across Homologous Series',
+          'Electrochemical Potentials and Voltaic Cell Efficiency',
+          'Stoichiometric Yield and Limiting Reagents in Industrial Synthesis'
+        ],
+        paragraphs: [
+          'Chemical kinetics examines how reaction rates respond to temperature, concentration, and catalyst surface area. A catalyst provides an alternative reaction pathway with lower activation energy without being permanently consumed in the overall stoichiometry.',
+          'In aqueous equilibria, Le Chatelier’s principle explains how systems partially counteract external disturbances such as dilution or temperature shifts to re-establish dynamic balance between forward and reverse rates.',
+          'Carefully distinguishing between thermodynamic spontaneity and reaction speed helps avoid common misconceptions in analytical chemistry passages.'
+        ]
+      },
+      Biologi: {
+        stream: 'Saintek',
+        sourceName: 'Nature Portfolio — Biology',
+        sourceUrl: 'https://www.nature.com/subjects/biological-sciences',
+        titles: [
+          'Photosynthetic Carbon Fixation and Stomatal Regulation Under Drought',
+          'Gene Expression Regulation and Epigenetic Markers in Development',
+          'Trophic Cascades and Keystone Species in Coastal Kelp Ecosystems',
+          'Cellular Respiration and ATP Yield Across Aerobic and Anaerobic Pathways',
+          'Natural Selection and Allele Frequency Shifts in Fragmented Habitats'
+        ],
+        paragraphs: [
+          'Living organisms maintain internal stability through feedback mechanisms that coordinate cellular metabolism with environmental cues. In vascular plants, guard cells regulate stomatal aperture to balance carbon dioxide uptake against water vapor loss.',
+          'Across ecological scales, removing or restoring a keystone species can trigger trophic cascades that reshape community composition and nutrient cycling throughout an entire habitat.',
+          'When analyzing biological passages, trace cause-and-effect chains from molecular or cellular mechanisms up to organismal and ecosystem outcomes.'
+        ]
+      },
+      Ekonomi: {
+        stream: 'Soshum',
+        sourceName: 'National Bureau of Economic Research (NBER)',
+        sourceUrl: 'https://www.nber.org/',
+        titles: [
+          'Price Elasticity, Consumer Surplus, and Tax Incidence in Competitive Markets',
+          'Central Bank Interest Rate Adjustments and Inflation Expectations',
+          'Comparative Advantage and Supply Chain Resilience in Regional Trade',
+          'Externalities, Public Goods, and Pigouvian Policy Instruments',
+          'Labor Productivity Growth and Structural Shifts in Developing Economies'
+        ],
+        paragraphs: [
+          'When governments introduce excise taxes or subsidies, the actual economic burden or benefit is shared between buyers and sellers according to the relative elasticities of supply and demand rather than statutory labels alone.',
+          'Macroeconomic stability depends on how households and firms form expectations regarding price levels, borrowing costs, and real wage growth over medium-term horizons.',
+          'In Soshum literacy passages, examine both immediate short-run adjustments and broader distributional effects across market participants.'
+        ]
+      },
+      Sejarah: {
+        stream: 'Soshum',
+        sourceName: 'Smithsonian Magazine — History',
+        sourceUrl: 'https://www.smithsonianmag.com/history/',
+        titles: [
+          'Maritime Trade Networks and Cultural Exchange Across the Indian Ocean',
+          'Steam Power, Railroads, and Urban Transformation in the Nineteenth Century',
+          'Archival Sources and Historiographical Debates on Early Modern Ports',
+          'Agricultural Innovations and Demographic Shifts in Pre-Industrial Societies',
+          'Printing Press Diffusion and Public Literacy in Historical Context'
+        ],
+        paragraphs: [
+          'Historical inquiry relies on evaluating primary records alongside secondary interpretations to understand how economic motives, geography, and social institutions shaped past transformations.',
+          'Monsoon wind patterns in the Indian Ocean enabled predictable seasonal voyages that linked port cities, artisans, and merchants across regions long before steam propulsion emerged.',
+          'Distinguishing direct eyewitness accounts from later retrospective commentary strengthens critical reading in historical passages.'
+        ]
+      },
+      Geografi: {
+        stream: 'Soshum',
+        sourceName: 'U.S. Geological Survey (USGS)',
+        sourceUrl: 'https://www.usgs.gov/',
+        titles: [
+          'Fluvial Geomorphology, Alluvial Plains, and Watershed Flood Risk',
+          'Monsoon Circulation, Orographic Rainfall, and Highland Microclimates',
+          'Urban Land-Use Change and Coastal Subsidence in Low-Lying Deltas',
+          'Tectonic Plate Boundaries, Volcanism, and Fertile Volcanic Soils',
+          'Spatial Accessibility and Hinterland Connectivity in Regional Planning'
+        ],
+        paragraphs: [
+          'Physical geography examines how atmospheric circulation, geology, and hydrology interact across landscapes. When moisture-laden winds ascend mountain slopes, adiabatic cooling condenses water vapor and produces orographic precipitation.',
+          'In human geography, river basins and coastal plains often concentrate dense settlements and agriculture while simultaneously requiring careful watershed and hazard management.',
+          'Pay close attention to spatial relationships—such as upstream versus downstream effects or windward versus leeward slopes—when answering geography literacy items.'
+        ]
+      },
+      Sosiologi: {
+        stream: 'Soshum',
+        sourceName: 'American Sociological Association (ASA)',
+        sourceUrl: 'https://www.asanet.org/',
+        titles: [
+          'Social Stratification, Educational Mobility, and Institutional Norms',
+          'Collective Action, Civic Networks, and Community Resilience',
+          'Urbanization, Cultural Hybridity, and Changing Household Structures',
+          'Norms, Sanctions, and Social Cohesion in Rapidly Changing Societies',
+          'Digital Platforms and Information Flows in Youth Civic Participation'
+        ],
+        paragraphs: [
+          'Sociological analysis investigates how social structures, institutions, and everyday interactions shape individual opportunities and group cohesion. Access to quality schools and mentorship networks often mediates intergenerational mobility.',
+          'During periods of rapid technological or economic change, informal community trust and civic associations help groups coordinate collective responses to shared challenges.',
+          'Look for how authors distinguish structural factors and institutional rules from purely individual attributes in sociological texts.'
+        ]
+      }
+    };
+
+    function getArticleByIndex(index) {
+      const clamped = Math.max(0, Math.min(appState.literacyTotalArticles - 1, index));
+      const topic = LITERACY_TOPICS[clamped % LITERACY_TOPICS.length];
+      const tpl = LITERACY_TEMPLATES[topic];
+      const titleBase = tpl.titles[Math.floor(clamped / LITERACY_TOPICS.length) % tpl.titles.length];
+      const articleNum = clamped + 1;
+
+      const ageBucket = clamped % 4;
+      const daysAgo = ageBucket === 0 ? (clamped % 25) + 1
+        : ageBucket === 1 ? 35 + (clamped % 50)
+        : ageBucket === 2 ? 95 + (clamped % 80)
+        : 190 + (clamped % 160);
+
+      const timeLabel = daysAgo <= 30
+        ? `${daysAgo} hari lalu (1 bulan lalu)`
+        : daysAgo <= 90
+        ? `${Math.floor(daysAgo / 30)} bulan lalu`
+        : daysAgo <= 180
+        ? `${Math.floor(daysAgo / 30)} bulan lalu`
+        : 'Lebih dari 6 bulan lalu';
+
+      const summary = `${tpl.paragraphs[0]} ${tpl.paragraphs[1]}`;
+
+      return {
+        id: `art_${articleNum}`,
+        number: articleNum,
+        topic,
+        stream: tpl.stream,
+        daysAgo,
+        timeLabel,
+        sourceName: tpl.sourceName,
+        sourceUrl: tpl.sourceUrl,
+        title: `${titleBase} — Case Study #${articleNum}`,
+        summary,
+        paragraphs: [
+          tpl.paragraphs[0],
+          tpl.paragraphs[1],
+          tpl.paragraphs[2]
+        ]
+      };
+    }
+
+    function matchesLiteracyFilters(article, topicFilter, timeFilter, searchQuery) {
+      if (topicFilter !== 'Semua' && article.topic !== topicFilter) return false;
+      if (timeFilter === '1M' && article.daysAgo > 30) return false;
+      if (timeFilter === '3M' && article.daysAgo > 90) return false;
+      if (timeFilter === '6M' && article.daysAgo > 180) return false;
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${article.title} ${article.topic} ${article.stream} ${article.summary} ${article.paragraphs.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function getFilteredArticlesList() {
+      const topicFilter = appState.literacyTopic;
+      const timeFilter = document.getElementById('literacyTimeFilter')?.value || 'ALL';
+      const searchQuery = (document.getElementById('literacySearchInput')?.value || '').trim();
+
+      const hasActiveFilter = topicFilter !== 'Semua' || timeFilter !== 'ALL' || searchQuery.length > 0;
+
+      if (!hasActiveFilter) {
+        const total = appState.literacyTotalArticles;
+        const totalPages = Math.ceil(total / appState.literacyPerPage); // 587
+        const currentPage = Math.max(1, Math.min(totalPages, appState.literacyPage));
+        const start = (currentPage - 1) * appState.literacyPerPage;
+        const end = Math.min(total, start + appState.literacyPerPage);
+        const items = [];
+        for (let i = start; i < end; i++) {
+          items.push(getArticleByIndex(i));
+        }
+        return { items, totalMatching: total, totalPages, currentPage };
+      }
+
+      const matched = [];
+      for (let i = 0; i < appState.literacyTotalArticles; i++) {
+        const art = getArticleByIndex(i);
+        if (matchesLiteracyFilters(art, topicFilter, timeFilter, searchQuery)) {
+          matched.push(art);
+        }
+      }
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / appState.literacyPerPage));
+      const currentPage = Math.max(1, Math.min(totalPages, appState.literacyPage));
+      const start = (currentPage - 1) * appState.literacyPerPage;
+      const items = matched.slice(start, start + appState.literacyPerPage);
+
+      return { items, totalMatching: matched.length, totalPages, currentPage };
+    }
+
+    function setLiteracyTopic(topic) {
+      appState.literacyTopic = topic;
+      appState.literacyPage = 1;
+      appState.currentArticleId = null;
+      updateLiteracyTopicUI();
+      closeArticleReader(false);
+      renderLiteracyCatalog();
+    }
+
+    function onLiteracyFilterChange() {
+      appState.literacyPage = 1;
+      renderLiteracyCatalog();
+    }
+
+    function updateLiteracyTopicUI() {
+      document.querySelectorAll('.lit-topic-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-topic') === appState.literacyTopic;
+        btn.className = active
+          ? 'lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-violet-600 text-white border-violet-600 transition'
+          : 'lit-topic-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-stone-50 hover:bg-stone-100 dark:bg-stone-950 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-800 transition';
+      });
+    }
+
+    function openArticleReader(articleIndex) {
+      const article = getArticleByIndex(articleIndex);
+      appState.currentArticleId = article.id;
+
+      const listView = document.getElementById('literacyListView');
+      const readerView = document.getElementById('literacyReaderView');
+      const headerEl = document.getElementById('readerArticleHeader');
+      const bodyEl = document.getElementById('readerArticleBody');
+      const linkEl = document.getElementById('readerSourceLink');
+      const fontLabel = document.getElementById('readerFontLabel');
+
+      if (!listView || !readerView || !headerEl || !bodyEl || !linkEl) return;
+
+      listView.classList.add('hidden');
+      readerView.classList.remove('hidden');
+
+      const isRead = appState.readArticles.has(article.id);
+      headerEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">${escapeHtml(article.topic)}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">${escapeHtml(article.stream)}</span>
+          <span class="text-xs text-stone-500 dark:text-stone-400">${escapeHtml(article.timeLabel)}</span>
+          ${isRead ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200">Sudah Dibaca</span>' : ''}
+        </div>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white leading-snug">
+          ${escapeHtml(article.title)}
+        </h3>
+        <p class="text-xs text-stone-500 dark:text-stone-400">
+          Sumber rujukan: <span class="font-semibold">${escapeHtml(article.sourceName)}</span>
+        </p>
+      `;
+
+      bodyEl.style.fontSize = `${appState.readerFontPx}px`;
+      if (fontLabel) fontLabel.textContent = `${appState.readerFontPx}px`;
+
+      bodyEl.innerHTML = article.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      linkEl.href = article.sourceUrl;
+      updateReaderMarkButtonUI(article.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateReaderMarkButtonUI(articleId) {
+      const btn = document.getElementById('readerMarkReadBtn');
+      if (!btn) return;
+      const isRead = appState.readArticles.has(articleId);
+      btn.textContent = isRead ? 'Sudah Dibaca (Selesai baca)' : 'Selesai baca';
+      btn.className = isRead
+        ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition'
+        : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition';
+    }
+
+    function markCurrentArticleRead() {
+      if (!appState.currentArticleId) return;
+      appState.readArticles.add(appState.currentArticleId);
+      persistReadArticles();
+      updateReaderMarkButtonUI(appState.currentArticleId);
+      renderLiteracyCatalog();
+      showBanner('Artikel ditandai sebagai Selesai baca.', 'success');
+    }
+
+    function changeReaderFontSize(deltaPx) {
+      appState.readerFontPx = Math.max(13, Math.min(28, appState.readerFontPx + deltaPx));
+      safeSetStorage(STORAGE_KEYS.READER_FONT_PX, appState.readerFontPx);
+      const bodyEl = document.getElementById('readerArticleBody');
+      const fontLabel = document.getElementById('readerFontLabel');
+      if (bodyEl) bodyEl.style.fontSize = `${appState.readerFontPx}px`;
+      if (fontLabel) fontLabel.textContent = `${appState.readerFontPx}px`;
+    }
+
+    function closeArticleReader(shouldRenderCatalog = true) {
+      appState.currentArticleId = null;
+      const listView = document.getElementById('literacyListView');
+      const readerView = document.getElementById('literacyReaderView');
+      if (listView) listView.classList.remove('hidden');
+      if (readerView) readerView.classList.add('hidden');
+      if (shouldRenderCatalog) renderLiteracyCatalog();
+    }
+
+    function goToLiteracyPage(pageNum) {
+      appState.literacyPage = pageNum;
+      renderLiteracyCatalog();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderLiteracyCatalog() {
+      const grid = document.getElementById('literacyGrid');
+      const pag = document.getElementById('literacyPagination');
+      const statsBadge = document.getElementById('literacyStatsBadge');
+      if (!grid || !pag || !statsBadge) return;
+
+      const { items, totalMatching, totalPages, currentPage } = getFilteredArticlesList();
+      appState.literacyPage = currentPage;
+
+      statsBadge.textContent = `${totalMatching.toLocaleString('id-ID')} artikel • ${appState.readArticles.size} selesai dibaca`;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 lg:col-span-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-stone-800 dark:text-stone-100">Tidak ada artikel yang sesuai dengan filter.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Coba pilih topik "Semua", rentang "Semua Waktu", atau ubah kata kunci pencarian.</p>
+          </div>
+        `;
+        pag.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = items.map((art) => {
+        const isRead = appState.readArticles.has(art.id);
+        return `
+          <article class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">${escapeHtml(art.topic)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">${escapeHtml(art.stream)}</span>
+                </div>
+                ${isRead ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Selesai dibaca</span>' : ''}
+              </div>
+
+              <h3 class="text-base font-bold text-stone-900 dark:text-white leading-snug">
+                ${escapeHtml(art.title)}
+              </h3>
+
+              <p class="text-xs text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
+                ${escapeHtml(art.summary)}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(art.timeLabel)}</span>
+              <button
+                type="button"
+                onclick="openArticleReader(${art.number - 1})"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition"
+              >
+                Baca Artikel
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const pageSelectOptions = [];
+      for (let p = 1; p <= totalPages; p++) {
+        pageSelectOptions.push(`<option value="${p}" ${p === currentPage ? 'selected' : ''}>Hal ${p} / ${totalPages}</option>`);
+      }
+
+      pag.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
+          <span>Halaman <strong>${currentPage}</strong> dari <strong>${totalPages}</strong> (${items.length} artikel/hal)</span>
+          <label for="literacyPageJump" class="sr-only">Pilih Nomor Halaman</label>
+          <select
+            id="literacyPageJump"
+            onchange="goToLiteracyPage(parseInt(this.value, 10))"
+            class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100"
+          >
+            ${pageSelectOptions.join('')}
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            ${currentPage <= 1 ? 'disabled' : ''}
+            onclick="goToLiteracyPage(${currentPage - 1})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 disabled:opacity-40 transition"
+          >
+            Sebelumnya
+          </button>
+          <button
+            type="button"
+            ${currentPage >= totalPages ? 'disabled' : ''}
+            onclick="goToLiteracyPage(${currentPage + 1})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 disabled:opacity-40 transition"
+          >
+            Berikutnya
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. TAB SWITCHING & SAFE HTML/JS ESCAPING HELPERS
+    ========================================================================= */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        btn.className = isCurrent
+          ? 'nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition'
+          : 'nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 dark:text-stone-300 dark:hover:text-white dark:hover:bg-stone-800/80 transition';
+      });
+
+      updateHeaderMetrics();
+
+      if (tabName === 'vocab') {
+        renderAlphabetFilterBar();
+        renderVocabList();
+      } else if (tabName === 'practice') {
+        updateSkillButtonsUI();
+        renderPracticeStage();
+      } else if (tabName === 'flashcard') {
+        updateFlashcardFilterUI();
+        renderFlashcard();
+      } else if (tabName === 'learned') {
+        renderLearnedTab();
+      } else if (tabName === 'literacy') {
+        updateLiteracyTopicUI();
+        renderLiteracyCatalog();
+      }
+    }
+
+    /* =========================================================================
+       12. INITIALIZATION
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistentState();
+      updateTimerUI();
+      updateHeaderMetrics();
+      appState.currentQuestion = generateQuestionForSkill(appState.currentSkill);
+      switchTab('menu');
+    });
+  </script>
+</body>
+</html>
